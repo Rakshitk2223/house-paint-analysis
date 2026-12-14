@@ -137,13 +137,18 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   (their code 7809 is "Chinese Tea"). Beams/soffits/bulkheads are their own surfaces (`hall-beams`, `dining-beams`,
   `bedroom-beams`) in ceiling white in every look. Source of truth: `data/design/` (`python3 data/design/apply3.py in.json out.json`,
   then PUT); v2 backed up in `data/backup-looks-v2.json`.
+- ✅ Looks v4 (2026-12-14, his ask "single tone is ugly; dual or tri, suited to the furniture"): 14 looks = 8 duals + 6 tri-tones
+  (`tone: "tri"`: body + living accent + bedroom accent). 6 families switched off in `families.json`. v3 backed up in
+  `data/backup-looks-v3.json`. Cupboards are surfaces now: `kitchen-cupboards` (dining-1 13/15/16/22/27, dining-2 26–32,
+  one region per door colour so a wrap paints evenly) and `bedroom-wardrobe` (bedroom-2 15–21), kept as-is in paint looks.
+  dining-2 was relabelled for this (old label in `data/backup-labels/`).
 - ✅ His 8 photos prepped (`hall-1..3`, `dining-1..2`, `bedroom-1..2`, `study-1`; 3 min 40 s; originals stay in the gitignored
   `house wal/`). `/design-looks` run; 11 surfaces. Looks v2 (bold, his ask): Terracotta,
   Forest, Monsoon, Haldi. Mid-tone body walls plus a deeper accent per room, white ceilings, all verified Asian Paints codes.
   v1 (Calm/Warm/Royal/Countryside) is backed up in `data/backup-looks-v1.json`. Kept as photographed: kitchen mosaic tiles,
   under-counter cupboards, doors and frames, tiled skirting, paper decorations, study sticker/backpack/art. The hall's
   textured maroon TV wall looks like laminate but is paint.
-- ⏳ Next: he picks finalists; mask editor (web). Hole-fill was dropped: the "pockets" were glare and real objects.
+- ⏳ Next: he picks finalists; cupboard-wrap variants of the best looks (fix brush is done). Hole-fill was dropped: the "pockets" were glare and real objects.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
   red/white cupboards), verify Asian Paints codes, screenshot all looks, ask him to pick.
@@ -154,6 +159,7 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 - `--redo` refuses a photo whose label PNG no longer matches its `labelSha` (hand-edited in the mask editor, or prepped
   before the check existed: all 8 current photos), because a redo throws the edits away. `--force` overrides.
   Originals of hand-split labels are kept in `data/backup-labels/`.
+- The web fix brush writes labels too, so `--redo` on a brushed photo needs `--force` and throws the brush fixes away.
 - SAM runs on CPU on purpose (some ops are missing on MPS). About 20 s per photo plus ~10 s model load per run on this Mac,
   so 20 photos take about 7–8 min. The first run ever also downloads ~1.5 GB of models.
 - First prep run downloads ~1.5 GB of models into `~/.cache/huggingface`.
