@@ -3,6 +3,7 @@ import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'n
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { extname, join, resolve, sep } from 'node:path'
 import react from '@vitejs/plugin-react'
+import { decode, hasPngSignature } from 'fast-png'
 import { defineConfig, type Plugin } from 'vite'
 
 // Same folder prep/prep.py writes to; HOUSE_PAINT_DATA points both at a test folder.
@@ -11,6 +12,9 @@ const PROJECT = join(DATA, 'project.json')
 const STATIC_DIRS = ['photos', 'labels', 'previews']
 const MIME: Record<string, string> = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png' }
 const MAX_BODY = 10 * 1024 * 1024
+const MAX_LABEL_BODY = 32 * 1024 * 1024 // an 1800px RGBA label is ~13 MB even uncompressed
+const MAX_REGION = 250 // same cap as prep.py's build_regions
+const PHOTO_ID = /^[a-z0-9-]+$/ // prep's slug(); also blocks path traversal
 const HEX = /^#[0-9a-f]{6}$/i
 
 function send(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}) {
@@ -47,18 +51,17 @@ function validate(p: unknown): string | null {
   return null
 }
 
-function readBody(req: IncomingMessage): Promise<Buffer> {
+function readBody(req: IncomingMessage, limit = MAX_BODY): Promise<Buffer> {
   return new Promise((ok, fail) => {
     const chunks: Buffer[] = []
     let size = 0
+    // Over the limit: stop keeping chunks but keep draining, so the caller can still answer 413
+    // (destroying the socket here dropped the connection with no response at all).
     req.on('data', (c: Buffer) => {
       size += c.length
-      if (size > MAX_BODY) {
-        fail(new Error('too large'))
-        req.destroy()
-      } else chunks.push(c)
+      if (size <= limit) chunks.push(c)
     })
-    req.on('end', () => ok(Buffer.concat(chunks)))
+    req.on('end', () => (size > limit ? fail(new Error('too large')) : ok(Buffer.concat(chunks))))
     req.on('error', fail)
   })
 }
@@ -117,6 +120,55 @@ function houseData(): Plugin {
         writeFileSync(tmp, out)
         renameSync(tmp, PROJECT) // atomic on the same filesystem: readers see the old file or the new one, never half
         return send(res, 200, { ok: true }, { ETag: etagOf(out) })
+      })
+
+      // GET/PUT /api/labels/<photoId>: the region map for the mask editor (red channel = region id, 0 = never paint).
+      server.middlewares.use('/api/labels', async (req, res) => {
+        const id = (req.url ?? '').split('?')[0].replace(/^\/+/, '')
+        if (!PHOTO_ID.test(id)) return send(res, 404, { error: 'not found' })
+        const photo = (JSON.parse(projectBytes().toString('utf8')).photos as { id: string; width: number; height: number }[])
+          .find((p) => p.id === id)
+        const file = join(DATA, 'labels', `${id}.png`)
+        if (!photo || !existsSync(file)) return send(res, 404, { error: `no photo/label "${id}"; run npm run prep` })
+
+        if (req.method === 'GET') {
+          const bytes = readFileSync(file)
+          res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store', ETag: etagOf(bytes) })
+          return res.end(bytes)
+        }
+        if (req.method !== 'PUT') return send(res, 405, { error: 'use GET or PUT' })
+
+        let body: Buffer
+        try {
+          body = await readBody(req, MAX_LABEL_BODY)
+        } catch {
+          return send(res, 413, { error: `body over ${MAX_LABEL_BODY} bytes` })
+        }
+        let png: ReturnType<typeof decode>
+        try {
+          if (!hasPngSignature(body)) throw new Error()
+          png = decode(body)
+        } catch {
+          return send(res, 400, { error: 'body is not a PNG' })
+        }
+        if (png.depth !== 8 || png.palette || (png.channels !== 3 && png.channels !== 4))
+          return send(res, 400, { error: 'label must be 8-bit RGB or RGBA (no palette, no greyscale)' })
+        if (png.width !== photo.width || png.height !== photo.height)
+          return send(res, 400, { error: `label is ${png.width}x${png.height}, photo is ${photo.width}x${photo.height}` })
+        let maxRegion = 0
+        for (let i = 0; i < png.data.length; i += png.channels) if (png.data[i] > maxRegion) maxRegion = png.data[i]
+        if (maxRegion > MAX_REGION) return send(res, 400, { error: `red channel has region ${maxRegion}; max is ${MAX_REGION}` })
+
+        // Synchronous from here, like /api/project: no other save can slip in between the check and the rename.
+        const current = etagOf(readFileSync(file))
+        const ifMatch = req.headers['if-match']?.replace(/^W\//, '')
+        if (!ifMatch) return send(res, 412, { error: 'If-Match header required; GET /api/labels/<id> first' }, { ETag: current })
+        if (ifMatch !== current) return send(res, 412, { error: 'label changed since you loaded it; reload and retry' }, { ETag: current })
+
+        const tmp = `${file}.tmp-${process.pid}`
+        writeFileSync(tmp, body)
+        renameSync(tmp, file)
+        return send(res, 200, { ok: true, maxRegion }, { ETag: etagOf(body) })
       })
     },
   }

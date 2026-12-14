@@ -56,7 +56,9 @@ data/inbox/*.jpg|heic  --npm run prep (prep/prep.py)-->  data/photos, data/label
   Vite plugin `houseData()` in `vite.config.ts` (dev only, no auth): `GET /data/{photos,labels,previews}/*` read-only;
   `GET /api/project` returns an `ETag` (sha1 of the bytes); `PUT /api/project` needs a matching `If-Match` (else 412),
   checks the photos/schemes arrays and `palette[].hex` (`#rrggbb`, any case; else 400), writes atomically.
-  `PUT /api/labels/:id` (PNG) comes with the mask editor; not built yet.
+  `GET /api/labels/:id` returns the label PNG + `ETag`; `PUT` (raw PNG body, `If-Match` required, else 412) needs 8-bit RGB/RGBA,
+  exactly the photo's width/height, red ≤ 250 (else 400), writes atomically, returns `{maxRegion}`. It doesn't touch
+  project.json: add new region ids to `photos[].regions` with a separate `PUT /api/project`. Decoded with `fast-png` (dev dep).
 
 ## Data contract (prep ⇄ app)
 `data/labels/<id>.png`: same size as `data/photos/<id>.jpg`, RGB, **red channel = region id**
@@ -123,7 +125,8 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 - ✅ README for him (usage + setup; points here). Preview tags: W wall, C ceiling, P pillar, K cabinet.
 - ✅ iPhone HEIC checked (`sips`-made HEICs, incl. a portrait stored sideways with an `irot` rotation): upright, labels = photo size.
 - ✅ Web: viewing-booth tokens + app shell, recolour engine, board painting every photo. `npm test` = vitest.
-- ⏳ Next: `PUT /api/labels/:id`, `/design-looks` command + first looks on the samples; web: inspector, lightbox, mask editor.
+- ✅ `GET/PUT /api/labels/:id` (curl-tested: bad PNG/greyscale/palette/size/red 251 → 400, stale/missing If-Match → 412, oversize → 413).
+- ⏳ Next: `/design-looks` command + first looks on the samples; web: inspector, lightbox, mask editor.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
   red/white cupboards), verify Asian Paints codes, screenshot all looks, ask him to pick.
