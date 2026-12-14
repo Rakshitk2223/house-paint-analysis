@@ -88,9 +88,11 @@ The app feathers only the outer edge (paintable vs not) with a 1–2px blur in J
   That's what keeps a wall the same colour across photos. Empty means the region is its own surface (`<photoId>#<regionId>`).
 - Prep never overwrites an existing photo entry unless `--redo <id>` is passed (that resets its labels and surfaces).
 
-## Recolour (not built yet; spec)
+## Recolour (`src/lib/recolour.ts`)
 Per photo, precompute once: linear-light luminance `Y`, the region id per pixel, the feathered alpha,
-and the **median Y per region**. Render: `out_lin = target_lin * (Y / medianY[region])`, clamp, blend by alpha, back to sRGB.
+and the **median Y per region**. Render: `out_lin = target_lin * (Y / medianY[region])`, blend by alpha, back to sRGB.
+When the scaled colour goes above 1, it rolls toward white at the target luminance rather than clamping each channel
+(per-channel clamping turned white chinking cyan).
 This keeps the photo's own shadows and light falloff, and the median point shows the exact swatch.
 One pass over the pixels per look switch (about 30 ms at 1800px). Cabinets use the same maths: a solid wrap colour.
 
@@ -119,7 +121,9 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 - ✅ `npm run prep`, Vite data plugin (curl-tested: 412 stale/missing If-Match, 400 bad JSON/hex, path traversal 404),
   prep merge-on-write (a `--redo` keeps schemes, surfaces, room, title).
 - ✅ README for him (usage + setup; points here). Preview tags: W wall, C ceiling, P pillar, K cabinet.
-- ⏳ Next, web lane: tokens.css, recolour lib, board + inspector, lightbox, mask editor (+ `PUT /api/labels/:id`).
+- ✅ iPhone HEIC checked (`sips`-made HEICs, incl. a portrait stored sideways with an `irot` rotation): upright, labels = photo size.
+- ✅ Web: viewing-booth tokens + app shell, recolour engine, board painting every photo. `npm test` = vitest.
+- ⏳ Next: `PUT /api/labels/:id`, `/design-looks` command + first looks on the samples; web: inspector, lightbox, mask editor.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
   red/white cupboards), verify Asian Paints codes, screenshot all looks, ask him to pick.
@@ -127,9 +131,15 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   keep `data/` out of it.
 
 ## Gotchas
-- SAM runs on CPU on purpose (some ops are missing on MPS). About 30 s per 1800px photo on this Mac; the first run also downloads models.
+- SAM runs on CPU on purpose (some ops are missing on MPS). About 20 s per photo plus ~10 s model load per run on this Mac,
+  so 20 photos take about 7–8 min. The first run ever also downloads ~1.5 GB of models.
 - First prep run downloads ~1.5 GB of models into `~/.cache/huggingface`.
-- iPhone HEIC works through pillow-heif. EXIF rotation is applied. Photos are resized to 1800px on the long side (`MAX_SIDE`).
+- iPhone HEIC works through pillow-heif: libheif applies the HEIF `irot` rotation and resets EXIF orientation to 1, so
+  `exif_transpose` can't double-rotate. Photos are resized to 1800px on the long side (`MAX_SIDE`).
+- Photo id = filename slug, so `IMG_1234.HEIC` and `IMG_1234.JPG` collide (the later one wins). Keep one format per shot.
 - uint8 labels cap at 250 regions per photo.
-- ADE20K's "wall" can include light switches and wall-mounted shelves. Fix them in the editor, not in prep.
+- ADE20K's "wall" can include light switches, wall-mounted shelves, stone chimneys, patterned curtains and mirrors or
+  glass reflections (both samples). Use `assign: null` or the mask editor, not prep.
+- Recolour reads brightness differences inside one region as lighting, so contrasting materials (log + chinking,
+  wallpaper, patterned curtains) keep their pattern under the paint. Flat painted walls render clean.
 - Daylight, wide-angle photos with the cupboards and sofa in frame give the best results. Tell him if a photo is too dark.
