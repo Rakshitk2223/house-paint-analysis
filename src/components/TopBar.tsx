@@ -6,8 +6,6 @@ import type { SaveState } from '../state/useProject'
 import { LookPicker, PICKER_ID } from './LookPicker'
 import './TopBar.css'
 
-const SEGMENTS_MAX = 4   // more variants than this go in the dropdown
-
 interface Props {
   schemes: Scheme[]
   lookId: string | null
@@ -118,47 +116,42 @@ function LookBar({ schemes, lookId, onLook }: Pick<Props, 'schemes' | 'lookId' |
           {scheme && stripOf(scheme).map((hex) => <span key={hex} style={{ background: hex }} />)}
         </span>
         <span className="look-family">{theme ? (theme.name === OTHER_FAMILY ? 'Look' : theme.name) : `${themes.length} themes`}</span>
+        <span className="look-count" aria-label={at === -1 ? `${themes.length} themes` : `Theme ${at + 1} of ${themes.length}`}>
+          {at === -1 ? '–' : at + 1} / {themes.length}
+        </span>
         <span className="look-name">{scheme ? variantLabel(scheme) : 'Choose a look'}</span>
       </button>
       <button type="button" className="btn look-step look-next" aria-label="Next theme" title="Next theme ( ] )" onClick={() => step(1)}>
         <span aria-hidden="true">›</span>
       </button>
-      <span className="look-count" aria-label={at === -1 ? `${themes.length} themes` : `Theme ${at + 1} of ${themes.length}`}>
-        Theme {at === -1 ? '–' : at + 1} / {themes.length}
-      </span>
       <Variants theme={theme} lookId={lookId} onLook={onLook} />
       <LookPicker themes={themes} lookId={lookId} onLook={onLook} popRef={popRef} />
     </div>
   )
 }
 
-/** The current theme's variants: a segmented row when up to four fit, otherwise (and on Original) a dropdown. */
+/** The current theme's variants as a second stepper: ‹ [Variant, name, 2 / 6] ›, wrapping at both ends like the themes. */
 function Variants({ theme, lookId, onLook }: { theme: Theme | undefined; lookId: string | null; onLook: (id: string | null) => void }) {
   const variants = theme?.variants ?? []
-  const hint = 'Variants of this theme ( , and . )'
+  const at = variants.findIndex((s) => s.id === lookId)
+  const current = variants[at]
+  const many = variants.length > 1
+  const step = (by: number) => onLook(variants[(at + by + variants.length) % variants.length].id)
   return (
-    <div className="variants">
-      {variants.length > 1 && variants.length <= SEGMENTS_MAX && (
-        <div className="variants-row" role="group" aria-label="Variant" title={hint}>
-          {variants.map((s) => (
-            <button key={s.id} type="button" className="look variant" aria-pressed={s.id === lookId} onClick={() => onLook(s.id)}>
-              {variantLabel(s)}
-            </button>
-          ))}
-        </div>
-      )}
-      {/* Always rendered; CSS shows it when the row is absent or too wide for the screen. */}
-      <select
-        className={`look variants-select${variants.length > 1 && variants.length <= SEGMENTS_MAX ? ' has-row' : ''}`}
-        aria-label="Variant"
-        title={hint}
-        disabled={variants.length < 2}
-        value={lookId ?? ''}
-        onChange={(e) => onLook(e.target.value)}
-      >
-        {variants.length === 0 && <option value="">No variants</option>}
-        {variants.map((s) => <option key={s.id} value={s.id}>{variantLabel(s)}</option>)}
-      </select>
+    <div className="variants" role="group" aria-label="Variant">
+      <button type="button" className="btn variant-step" aria-label="Previous variant" title="Previous variant ( , )" disabled={!many} onClick={() => step(-1)}>
+        <span aria-hidden="true">‹</span>
+      </button>
+      <div className="variant-current" title={current ? `${variantLabel(current)}\nVariants of this theme ( , and . )` : undefined}>
+        <span className="variant-label">Variant</span>
+        <span className="variant-count" aria-label={current ? `${at + 1} of ${variants.length}` : undefined}>
+          {current ? `${at + 1} / ${variants.length}` : '–'}
+        </span>
+        <span className="variant-name" aria-live="polite">{current ? variantLabel(current) : 'None on Original'}</span>
+      </div>
+      <button type="button" className="btn variant-step" aria-label="Next variant" title="Next variant ( . )" disabled={!many} onClick={() => step(1)}>
+        <span aria-hidden="true">›</span>
+      </button>
     </div>
   )
 }
