@@ -130,10 +130,12 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 - ✅ Web: viewing-booth tokens + app shell, recolour engine, board painting every photo. `npm test` = vitest.
 - ✅ `GET/PUT /api/labels/:id` (curl-tested: bad PNG/greyscale/palette/size/red 251 → 400, stale/missing If-Match → 412, oversize → 413).
 - ✅ His 8 photos prepped (`hall-1..3`, `dining-1..2`, `bedroom-1..2`, `study-1`; 3 min 40 s; originals stay in the gitignored
-  `house wal/`). `/design-looks` run once: 12 surfaces, 4 looks (Calm, Warm, Royal, Countryside), all verified Asian Paints codes.
-  False walls found: kitchen mosaic tiles, under-counter cupboards, door frames, the hall's wood laminate panel, tiled
-  skirting, paper decorations and fairy lights, study stickers/art. All are kept as photographed.
-- ⏳ Next: he picks finalists (renderer contrast fix in web first: he found Calm washed out); mask editor (web).
+  `house wal/`). `/design-looks` run; 11 surfaces. Looks v2 (bold, his ask): Terracotta,
+  Forest, Monsoon, Haldi. Mid-tone body walls plus a deeper accent per room, white ceilings, all verified Asian Paints codes.
+  v1 (Calm/Warm/Royal/Countryside) is backed up in `data/backup-looks-v1.json`. Kept as photographed: kitchen mosaic tiles,
+  under-counter cupboards, doors and frames, tiled skirting, paper decorations, study sticker/backpack/art. The hall's
+  textured maroon TV wall looks like laminate but is paint.
+- ⏳ Next: he picks finalists; prep hole-fill for unlabelled pockets (bedroom-1 beam); mask editor (web).
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
   red/white cupboards), verify Asian Paints codes, screenshot all looks, ask him to pick.
