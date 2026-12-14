@@ -27,6 +27,13 @@
     "oxlint": "^1.97.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "netlify-cli": "27.29.0"
+  },
+  "overrides": {
+    "@netlify/serverless-functions-api": "2.31.1",
+    "netlify-cli": {
+      "typescript": "5.9.3"
+    }
   }
 }
