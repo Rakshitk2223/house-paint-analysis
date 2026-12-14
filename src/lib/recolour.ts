@@ -111,13 +111,14 @@ export function render(prep: Prepared, colours: RegionColours, out: Uint8Clamped
   const kr = new Float32Array(MAX_REGIONS)
   const kg = new Float32Array(MAX_REGIONS)
   const kb = new Float32Array(MAX_REGIONS)
+  const kl = new Float32Array(MAX_REGIONS)   // target luminance / median
   const paint = new Uint8Array(MAX_REGIONS)
   for (let id = 1; id < MAX_REGIONS; id++) {
     const hex = colours[id]
     if (!hex || !prep.median[id]) continue
     const [r, g, b] = hexToLinear(hex)
     const m = prep.median[id]
-    kr[id] = r / m; kg[id] = g / m; kb[id] = b / m
+    kr[id] = r / m; kg[id] = g / m; kb[id] = b / m; kl[id] = luminance(r, g, b) / m
     paint[id] = 1
   }
 
@@ -131,12 +132,22 @@ export function render(prep: Prepared, colours: RegionColours, out: Uint8Clamped
     }
     const lum = y[i]
     let r = lum * kr[id], g = lum * kg[id], b = lum * kb[id]
+    // Brighter than the screen can show: roll off toward white like a camera's highlights,
+    // keeping the intended brightness. Clipping each channel alone turns a deep teal cyan.
+    const top = r > g ? (r > b ? r : b) : (g > b ? g : b)
+    if (top > 1) {
+      r /= top; g /= top; b /= top
+      const want = Math.min(1, lum * kl[id])   // luminance the paint should have here
+      const have = (lum * kl[id]) / top          // luminance after scaling down (always < want)
+      const w = have < 1 ? (want - have) / (1 - have) : 0
+      r += w * (1 - r); g += w * (1 - g); b += w * (1 - b)
+    }
     const a = alpha[i]
     if (a < 255) {
       const t = a / 255
-      r = DECODE[orig[p]] * (1 - t) + Math.min(1, r) * t
-      g = DECODE[orig[p + 1]] * (1 - t) + Math.min(1, g) * t
-      b = DECODE[orig[p + 2]] * (1 - t) + Math.min(1, b) * t
+      r = DECODE[orig[p]] * (1 - t) + r * t
+      g = DECODE[orig[p + 1]] * (1 - t) + g * t
+      b = DECODE[orig[p + 2]] * (1 - t) + b * t
     }
     out[p] = encode(r); out[p + 1] = encode(g); out[p + 2] = encode(b); out[p + 3] = 255
   }
