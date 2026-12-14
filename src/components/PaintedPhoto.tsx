@@ -11,13 +11,14 @@ interface Props {
   maxSide: number         // working resolution (long side, px)
   showOriginal?: boolean  // hold-to-compare: hide the paint without repainting
   eager?: boolean         // prepare now instead of when scrolled near
+  split?: number          // before/after: paint shows only right of this % (0 = all painted)
 }
 
 /**
  * The photo as taken, with the painted version on a canvas laid exactly on top.
  * Comparing is instant because the original never goes away: the canvas is just hidden.
  */
-export function PaintedPhoto({ photo, scheme, maxSide, showOriginal = false, eager = false }: Props) {
+export function PaintedPhoto({ photo, scheme, maxSide, showOriginal = false, eager = false, split = 0 }: Props) {
   const wrap = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [near, setNear] = useState(eager)
@@ -66,7 +67,12 @@ export function PaintedPhoto({ photo, scheme, maxSide, showOriginal = false, eag
   return (
     <div ref={wrap} className="painted" style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
       <img src={photoUrl(photo.id)} alt={photo.title} width={photo.width} height={photo.height} loading="lazy" />
-      <canvas ref={canvas} aria-hidden="true" hidden={!paintVisible} />
+      <canvas
+        ref={canvas}
+        aria-hidden="true"
+        hidden={!paintVisible}
+        style={split > 0 ? { clipPath: `inset(0 0 0 ${split}%)` } : undefined}
+      />
       {painted && !ready && !failed && near && <span className="painted-note">Painting…</span>}
       {failed && <span className="painted-note painted-note-error">Can't paint this photo. {failed}</span>}
     </div>

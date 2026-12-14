@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Board } from './components/Board'
 import { Inspector } from './components/Inspector'
+import { Lightbox } from './components/Lightbox'
 import { TopBar } from './components/TopBar'
+import { groupByRoom } from './lib/rooms'
 import { useLocalState } from './state/useLocalState'
 import { useProject } from './state/useProject'
 import './App.css'
@@ -10,7 +12,7 @@ export default function App() {
   const { load, save, edit, retry, reload } = useProject()
   const [lookId, setLookId] = useLocalState<string | null>('look', null)
   const [holding, setHolding] = useState(false)
-  const [, setOpenId] = useState<string | null>(null)   // lightbox: unit 5
+  const [openId, setOpenId] = useState<string | null>(null)
 
   const project = load.kind === 'ready' ? load.project : null
   const scheme = project?.schemes.find((s) => s.id === lookId) ?? null
@@ -43,6 +45,16 @@ export default function App() {
         {project && <Board project={project} scheme={scheme} showOriginal={holding} onOpen={setOpenId} />}
       </main>
       {project && <Inspector project={project} scheme={scheme} edit={edit} />}
+      {project && openId && (
+        <Lightbox
+          photos={groupByRoom(project.photos).flatMap(([, photos]) => photos)}
+          openId={openId}
+          scheme={scheme}
+          showOriginal={holding}
+          onOpen={setOpenId}
+          onClose={() => setOpenId(null)}
+        />
+      )}
     </div>
   )
 }
