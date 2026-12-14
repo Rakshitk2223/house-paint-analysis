@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { OTHER_FAMILY, memoOf, resolveLook, shortName, stepTheme, stepVariant, stripOf, themesOf, variantLabel } from './looks'
+import { OTHER_FAMILY, favThemes, favouritesText, memoOf, nextFavourite, resolveFavs, resolveLook, shortName, stepTheme, stepVariant, stripOf, themesOf, variantLabel } from './looks'
 import type { Scheme } from './types'
 
 const look = (id: string, family?: string, variant?: string, isDefault?: boolean, hexes = ['#aaaaaa']): Scheme => ({
@@ -92,5 +92,59 @@ describe('shortName', () => {
     expect(shortName({ ...look('x', 'Haldi & Honey'), name: 'Haldi & Honey – Ginger Root + Honey Oatmeal-N accent' }))
       .toBe('Ginger Root + Honey Oatmeal-N accent')
     expect(shortName({ ...look('y'), name: 'Terracotta' })).toBe('Terracotta')
+  })
+})
+
+describe('favourites', () => {
+  const ids = new Set(['sand-bold', 'sand-min', 'moss-tri', 'legacy'])
+  const favs = favThemes(themes, ids)
+
+  it('keeps only favourited variants and themes, opening on the main only if it is a favourite', () => {
+    expect(favs.map((t) => [t.name, t.variants.map((s) => s.id), t.main.id])).toEqual([
+      ['Sand', ['sand-min', 'sand-bold'], 'sand-min'],   // Standard isn't a favourite: the first favourite opens
+      ['Moss', ['moss-tri'], 'moss-tri'],
+      [OTHER_FAMILY, ['legacy'], 'legacy'],
+    ])
+  })
+
+  it('steps favourite themes without Original, and variants within the favourites', () => {
+    expect(stepTheme(favs, 'sand-bold', 1, false)).toBe('moss-tri')
+    expect(stepTheme(favs, 'legacy', 1, false)).toBe('sand-min')       // wraps past Original
+    expect(stepTheme(favs, null, -1, false)).toBe('legacy')             // from Original: the last
+    expect(stepTheme(favs, 'sand-std', 1, false)).toBe('sand-min')      // a look outside the favourites: the first
+    expect(stepVariant(favs, 'sand-bold', 1)).toBe('sand-min')
+    expect(stepTheme([], 'x', 1, false)).toBe('x')
+  })
+
+  it('un-hearting the current look moves to the next favourite, or null when none are left', () => {
+    expect(nextFavourite(themes, ids, 'sand-bold')).toBe('moss-tri')
+    expect(nextFavourite(themes, ids, 'legacy')).toBe('sand-min')       // wraps
+    expect(nextFavourite(themes, new Set(['moss-tri']), 'moss-tri')).toBe(null)
+  })
+
+  it('remaps a stale id by theme + variant, drops one that is gone, and never repeats', () => {
+    const stored = [
+      { id: 'sand-bold', theme: 'Sand', variant: 'Bold accents' },
+      { id: 'renamed', theme: 'Moss', variant: 'Tri-tone' },             // id changed: found by memo
+      { id: 'gone', theme: 'Nope', variant: 'Standard' },                // removed: dropped
+      { id: 'old-bold', theme: 'Sand', variant: 'Bold accents' },        // remaps onto one already kept
+    ]
+    expect(resolveFavs(schemes, stored)).toEqual([
+      { id: 'sand-bold', theme: 'Sand', variant: 'Bold accents' },
+      { id: 'moss-tri', theme: 'Moss', variant: 'Tri-tone' },
+    ])
+  })
+
+  it('copies one plain line per favourite: theme – variant: paints (codes)', () => {
+    const named = themesOf([{
+      ...look('o-std', 'Oxblood & Oat', 'Standard', true),
+      palette: [
+        { key: 'body', name: 'Warmstone', code: '0N02', hex: '#C6B9A6' },
+        { key: 'accent', name: 'Fizzy Cola-N', code: '9987', hex: '#713F3C' },
+        { key: 'pillar', name: 'Warmstone', code: '0N02', hex: '#c6b9a6' },   // same paint twice: listed once
+        { key: 'custom-x', name: '', code: null, hex: '#123456' },          // a one-off override: left out
+      ],
+    }])
+    expect(favouritesText(named, new Set(['o-std']))).toBe('Oxblood & Oat – Standard: Warmstone / Fizzy Cola-N (0N02, 9987)')
   })
 })

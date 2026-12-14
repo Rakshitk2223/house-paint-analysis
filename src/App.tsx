@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Board } from './components/Board'
 import { Inspector } from './components/Inspector'
 import { Lightbox } from './components/Lightbox'
 import { TopBar } from './components/TopBar'
-import { memoOf, resolveLook, type LookMemo } from './lib/looks'
+import { favThemes, memoOf, nextFavourite, resolveFavs, resolveLook, themesOf, type Fav, type LookMemo } from './lib/looks'
 import { groupByRoom } from './lib/rooms'
 import { useLocalState } from './state/useLocalState'
 import { useProject } from './state/useProject'
@@ -14,6 +14,8 @@ export default function App() {
   const [lookId, setLookId] = useLocalState<string | null>('look', null)
   const [memo, setMemo] = useLocalState<LookMemo | null>('look-memo', null)   // theme + variant, in case the id changes
   const [details, setDetails] = useLocalState('details', false)
+  const [favs, setFavs] = useLocalState<Fav[]>('favourites', [])   // per device: the shared copy has no backend
+  const [favOnly, setFavOnly] = useState(false)
   const [holding, setHolding] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
 
@@ -33,12 +35,46 @@ export default function App() {
     if (id !== lookId) setLookId(id)
   }, [project, lookId, memo, setLookId])
 
+  // Favourites saved against older looks: remapped by theme + variant if renamed, dropped if gone.
+  useEffect(() => {
+    if (!project) return
+    const fixed = resolveFavs(project.schemes, favs)
+    if (JSON.stringify(fixed) !== JSON.stringify(favs)) setFavs(fixed)
+  }, [project, favs, setFavs])
+
+  const themes = useMemo(() => (project ? themesOf(project.schemes) : []), [project])
+  const favIds = useMemo(() => new Set(favs.map((f) => f.id)), [favs])
+  const filtering = favOnly && favs.length > 0   // the filter switches itself off when the last heart goes
+
+  const toggleFav = useCallback((id: string) => {
+    const s = project?.schemes.find((x) => x.id === id)
+    if (!s) return
+    if (!favIds.has(id)) { setFavs([...favs, { id, ...memoOf(s) }]); return }
+    if (filtering && id === lookId) {
+      // Un-hearting what you're looking at in favourites mode: on to the next one, or back to everything.
+      const next = nextFavourite(themes, favIds, id)
+      if (next === null) setFavOnly(false)
+      else chooseLook(next)
+    }
+    setFavs(favs.filter((f) => f.id !== id))
+  }, [project, favs, favIds, filtering, lookId, themes, setFavs, chooseLook])
+
+  const showFavs = useCallback((on: boolean) => {
+    setFavOnly(on)
+    // Switching the filter on from a look that isn't a favourite lands on the first favourite.
+    if (on && (lookId === null || !favIds.has(lookId))) {
+      const first = favThemes(themes, favIds)[0]
+      if (first) chooseLook(first.main.id)
+    }
+  }, [lookId, favIds, themes, chooseLook])
+
   return (
     <div className="app">
       <TopBar
         schemes={project?.schemes ?? []}
         lookId={scheme ? scheme.id : null}
         onLook={chooseLook}
+        favs={{ ids: favIds, only: filtering, onOnly: showFavs, onToggle: toggleFav }}
         holding={holding}
         onHold={setHolding}
         save={save}

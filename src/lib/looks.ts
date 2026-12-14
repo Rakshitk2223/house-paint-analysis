@@ -39,8 +39,14 @@ export function themesOf(schemes: Scheme[]): Theme[] {
 export const themeIndex = (themes: Theme[], lookId: string | null) =>
   themes.findIndex((t) => t.variants.some((s) => s.id === lookId))
 
-/** ‹ ›: Original, then each theme's main variant, wrapping round. */
-export function stepTheme(themes: Theme[], lookId: string | null, by: number): string | null {
+/** ‹ ›: Original (unless left out, as in favourites mode), then each theme's main variant, wrapping round. */
+export function stepTheme(themes: Theme[], lookId: string | null, by: number, withOriginal = true): string | null {
+  if (!withOriginal) {
+    if (themes.length === 0) return lookId
+    const at = themeIndex(themes, lookId)
+    const to = at === -1 ? (by > 0 ? 0 : themes.length - 1) : (((at + by) % themes.length) + themes.length) % themes.length
+    return themes[to].main.id
+  }
   const order = [null, ...themes.map((t) => t.main.id)]
   const from = themeIndex(themes, lookId) + 1   // Original (or a look that's gone) = slot 0
   return order[(((from + by) % order.length) + order.length) % order.length]
@@ -81,4 +87,45 @@ export function shortName(s: Scheme) {
   const family = familyOf(s)
   if (!s.name.startsWith(family)) return s.name
   return s.name.slice(family.length).replace(/^[\s–—:,-]+/, '') || s.name
+}
+
+/** A favourite: the look id, plus its theme + variant so a renamed id can be found again. */
+export interface Fav extends LookMemo { id: string }
+
+/** Favourites against the current looks: kept by id, else remapped by theme + variant, else dropped. No repeats. */
+export function resolveFavs(schemes: Scheme[], favs: Fav[]): Fav[] {
+  const byId = new Map(schemes.map((s) => [s.id, s]))
+  const out: Fav[] = []
+  for (const f of favs) {
+    const s = byId.get(f.id) ?? schemes.find((x) => familyOf(x) === f.theme && variantLabel(x) === f.variant)
+    if (s && !out.some((o) => o.id === s.id)) out.push({ id: s.id, ...memoOf(s) })
+  }
+  return out
+}
+
+/** Only the favourited variants, in theme order; a theme with none is left out. Opens on its main if that's a favourite. */
+export function favThemes(themes: Theme[], ids: ReadonlySet<string>): Theme[] {
+  return themes.flatMap((t) => {
+    const variants = t.variants.filter((s) => ids.has(s.id))
+    return variants.length ? [{ ...t, variants, main: ids.has(t.main.id) ? t.main : variants[0] }] : []
+  })
+}
+
+/** Where to go when the current look is un-hearted in favourites mode: the next favourite, or null when none are left. */
+export function nextFavourite(themes: Theme[], ids: ReadonlySet<string>, removing: string): string | null {
+  const flat = favThemes(themes, ids).flatMap((t) => t.variants.map((s) => s.id))
+  const at = flat.indexOf(removing)
+  const rest = flat.filter((id) => id !== removing)
+  if (rest.length === 0) return null
+  return at === -1 ? rest[0] : rest[at % rest.length]   // the one after it, wrapping round
+}
+
+/** "Theme – Variant: body / accent (codes)", one line per favourite, in theme order, for pasting into a chat. */
+export function favouritesText(themes: Theme[], ids: ReadonlySet<string>): string {
+  return favThemes(themes, ids).flatMap((t) => t.variants.map((s) => {
+    const paints = s.palette.filter((c, i, all) => !c.key.startsWith('custom-') && all.findIndex((x) => x.hex.toLowerCase() === c.hex.toLowerCase()) === i)
+    const codes = paints.map((c) => c.code).filter(Boolean)
+    const name = t.name === OTHER_FAMILY ? s.name : `${t.name} – ${variantLabel(s)}`
+    return `${name}: ${paints.map((c) => c.name || c.hex.toUpperCase()).join(' / ')}${codes.length ? ` (${codes.join(', ')})` : ''}`
+  })).join('\n')
 }

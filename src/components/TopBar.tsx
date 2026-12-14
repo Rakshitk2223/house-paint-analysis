@@ -1,15 +1,24 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { shareMode } from '../lib/share'
-import { OTHER_FAMILY, stepTheme, stepVariant, stripOf, themeIndex, themesOf, variantLabel, type Theme } from '../lib/looks'
+import { OTHER_FAMILY, favThemes, favouritesText, stepTheme, stepVariant, stripOf, themeIndex, themesOf, variantLabel, type Theme } from '../lib/looks'
 import type { Scheme } from '../lib/types'
 import type { SaveState } from '../state/useProject'
 import { LookPicker, PICKER_ID } from './LookPicker'
 import './TopBar.css'
 
+/** Favourites live in App (localStorage); the bar shows the heart, the filter and the counts. */
+export interface Favourites {
+  ids: ReadonlySet<string>
+  only: boolean                    // the filter is on: steppers and picker show favourites only
+  onOnly: (on: boolean) => void
+  onToggle: (id: string) => void
+}
+
 interface Props {
   schemes: Scheme[]
   lookId: string | null
   onLook: (id: string | null) => void
+  favs: Favourites
   holding: boolean
   onHold: (on: boolean) => void
   save: SaveState
@@ -18,7 +27,7 @@ interface Props {
   onDetails: (on: boolean) => void
 }
 
-export function TopBar({ schemes, lookId, onLook, holding, onHold, save, onRetry, details, onDetails }: Props) {
+export function TopBar({ schemes, lookId, onLook, favs, holding, onHold, save, onRetry, details, onDetails }: Props) {
   const ref = useRef<HTMLElement>(null)
 
   // The bar is one, two or three rows depending on the width; publish where it really ends,
@@ -34,10 +43,26 @@ export function TopBar({ schemes, lookId, onLook, holding, onHold, save, onRetry
   }, [])
 
   return (
-    <header className="topbar" ref={ref}>
+    <header className="topbar" ref={ref} data-share={shareMode() || undefined}>
       <h1 className="topbar-name">{shareMode() ? 'House paint: pick your favourite' : 'House paint'}</h1>
-      <LookBar schemes={schemes} lookId={lookId} onLook={onLook} />
+      <LookBar schemes={schemes} lookId={lookId} onLook={onLook} favs={favs} />
       <div className="topbar-end">
+        <button
+          type="button"
+          className="btn fav-filter"
+          aria-pressed={favs.only}
+          disabled={!favs.only && favs.ids.size === 0}
+          title={favs.only ? 'Show every theme again' : favs.ids.size ? 'Show only your favourites' : 'Heart a look (or press F) to add it to your favourites'}
+          onClick={() => favs.onOnly(!favs.only)}
+          aria-label={favs.only ? 'Show all' : `Favourites (${favs.ids.size})`}
+        >
+          {favs.only ? 'Show all' : (
+            <>
+              <span className="label-wide">Favourites <span className="fav-count">({favs.ids.size})</span></span>
+              <span className="label-narrow" aria-hidden="true">♥ <span className="fav-count">{favs.ids.size}</span></span>
+            </>
+          )}
+        </button>
         <BeforeButton holding={holding} onHold={onHold} disabled={lookId === null} />
         <button
           type="button"
@@ -54,21 +79,24 @@ export function TopBar({ schemes, lookId, onLook, holding, onHold, save, onRetry
   )
 }
 
-function LookBar({ schemes, lookId, onLook }: Pick<Props, 'schemes' | 'lookId' | 'onLook'>) {
+function LookBar({ schemes, lookId, onLook, favs }: Pick<Props, 'schemes' | 'lookId' | 'onLook' | 'favs'>) {
   const popRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
-  const themes = useMemo(() => themesOf(schemes), [schemes])
+  const allThemes = useMemo(() => themesOf(schemes), [schemes])
+  const themes = useMemo(() => (favs.only ? favThemes(allThemes, favs.ids) : allThemes), [favs.only, favs.ids, allThemes])
   const scheme = schemes.find((s) => s.id === lookId) ?? null
   const at = themeIndex(themes, lookId)
   const theme = themes[at] as Theme | undefined
   const hasLooks = schemes.length > 0
-  const step = useCallback((by: number) => onLook(stepTheme(themes, lookId, by)), [themes, lookId, onLook])
+  const step = useCallback((by: number) => onLook(stepTheme(themes, lookId, by, !favs.only)), [themes, lookId, onLook, favs.only])
+  const { onToggle } = favs
   const stepVar = useCallback((by: number) => onLook(stepVariant(themes, lookId, by)), [themes, lookId, onLook])
 
-  // [ ] flip themes and , . flip variants from anywhere, unless a field (or the fix brush) claimed the key first.
+  // [ ] flip themes, , . flip variants and F hearts the look, from anywhere, unless a field (or the fix brush) claimed the key first.
   useEffect(() => {
     const typing = (t: EventTarget | null) => t instanceof HTMLElement && t.closest('input, textarea, select, [contenteditable]')
-    const keys: Record<string, () => void> = { '[': () => step(-1), ']': () => step(1), ',': () => stepVar(-1), '.': () => stepVar(1) }
+    const heart = () => { if (lookId !== null) onToggle(lookId) }
+    const keys: Record<string, () => void> = { '[': () => step(-1), ']': () => step(1), ',': () => stepVar(-1), '.': () => stepVar(1), f: heart, F: heart }
     const key = (e: globalThis.KeyboardEvent) => {
       if (!(e.key in keys) || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return
       e.preventDefault()
@@ -76,7 +104,7 @@ function LookBar({ schemes, lookId, onLook }: Pick<Props, 'schemes' | 'lookId' |
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [step, stepVar])
+  }, [step, stepVar, lookId, onToggle])
 
   // The popover opens and closes itself (button, Escape, click outside); mirror that for aria-expanded,
   // and put focus on the current theme so the arrows flip from there.
@@ -116,22 +144,37 @@ function LookBar({ schemes, lookId, onLook }: Pick<Props, 'schemes' | 'lookId' |
           {scheme && stripOf(scheme).map((hex) => <span key={hex} style={{ background: hex }} />)}
         </span>
         <span className="look-family">{theme ? (theme.name === OTHER_FAMILY ? 'Look' : theme.name) : `${themes.length} themes`}</span>
-        <span className="look-count" aria-label={at === -1 ? `${themes.length} themes` : `Theme ${at + 1} of ${themes.length}`}>
-          {at === -1 ? '–' : at + 1} / {themes.length}
+        <span
+          className="look-count"
+          aria-label={`${favs.only ? 'Favourite theme' : 'Theme'} ${at === -1 ? '–' : at + 1} of ${themes.length}`}
+        >
+          {favs.only && 'Fav '}{at === -1 ? '–' : at + 1} / {themes.length}
         </span>
         <span className="look-name">{scheme ? variantLabel(scheme) : 'Choose a look'}</span>
       </button>
       <button type="button" className="btn look-step look-next" aria-label="Next theme" title="Next theme ( ] )" onClick={() => step(1)}>
         <span aria-hidden="true">›</span>
       </button>
-      <Variants theme={theme} lookId={lookId} onLook={onLook} />
-      <LookPicker themes={themes} lookId={lookId} onLook={onLook} popRef={popRef} />
+      <Variants theme={theme} lookId={lookId} onLook={onLook} isFav={lookId !== null && favs.ids.has(lookId)} onFav={onToggle} />
+      <LookPicker
+        themes={themes}
+        lookId={lookId}
+        onLook={onLook}
+        popRef={popRef}
+        favourites={favs.only ? { text: favouritesText(allThemes, favs.ids), count: favs.ids.size, onShowAll: () => favs.onOnly(false) } : null}
+      />
     </div>
   )
 }
 
 /** The current theme's variants as a second stepper: ‹ [Variant, name, 2 / 6] ›, wrapping at both ends like the themes. */
-function Variants({ theme, lookId, onLook }: { theme: Theme | undefined; lookId: string | null; onLook: (id: string | null) => void }) {
+function Variants({ theme, lookId, onLook, isFav, onFav }: {
+  theme: Theme | undefined
+  lookId: string | null
+  onLook: (id: string | null) => void
+  isFav: boolean
+  onFav: (id: string) => void
+}) {
   const variants = theme?.variants ?? []
   const at = variants.findIndex((s) => s.id === lookId)
   const current = variants[at]
@@ -148,6 +191,18 @@ function Variants({ theme, lookId, onLook }: { theme: Theme | undefined; lookId:
           {current ? `${at + 1} / ${variants.length}` : '–'}
         </span>
         <span className="variant-name" aria-live="polite">{current ? variantLabel(current) : 'None on Original'}</span>
+        {current && (
+          <button
+            type="button"
+            className="fav-heart"
+            aria-pressed={isFav}
+            aria-label={`Favourite: ${theme!.name === OTHER_FAMILY ? current.name : `${theme!.name}, ${variantLabel(current)}`}`}
+            title={isFav ? 'Remove from your favourites ( F )' : 'Add to your favourites ( F )'}
+            onClick={() => onFav(current.id)}
+          >
+            <span aria-hidden="true">{isFav ? '♥' : '♡'}</span>
+          </button>
+        )}
       </div>
       <button type="button" className="btn variant-step" aria-label="Next variant" title="Next variant ( . )" disabled={!many} onClick={() => step(1)}>
         <span aria-hidden="true">›</span>
@@ -188,6 +243,7 @@ function BeforeButton({ holding, onHold, disabled }: { holding: boolean; onHold:
       aria-pressed={holding}
       disabled={disabled}
       title="Hold to see the photos as taken (or hold B)"
+      aria-label="Hold for before"
       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); onHold(true) }}
       onPointerUp={() => onHold(false)}
       onPointerCancel={() => onHold(false)}
@@ -195,7 +251,8 @@ function BeforeButton({ holding, onHold, disabled }: { holding: boolean; onHold:
       onKeyUp={keyHold(false)}
       onContextMenu={(e) => e.preventDefault()}
     >
-      Hold for before
+      <span className="label-wide">Hold for before</span>
+      <span className="label-narrow">Before</span>
     </button>
   )
 }

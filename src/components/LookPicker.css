@@ -35,6 +35,18 @@
 }
 .picker-hint { font-size: var(--text-sm); color: var(--text-muted); }
 .picker-close { margin-left: auto; }
+.picker-copied { order: 10; flex-basis: 100%; font-size: var(--text-sm); color: var(--text-muted); }
+.picker-copied:empty { display: none; }
+.picker-copy-text {
+  order: 11;
+  flex-basis: 100%;
+  padding: var(--space-2);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: var(--text-sm);
+  resize: vertical;
+}
 
 .picker-body {
   display: grid;
@@ -126,6 +138,7 @@
   .picker-head { padding-inline: var(--space-4); }
   .picker-title { display: none; }   /* the sheet sits under the look bar that opened it */
   .picker-hint { flex: 1; }
+  .picker-head-fav .picker-hint { flex-basis: 100%; }   /* its buttons get the next line to themselves */
   .picker-body { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3); }
   .theme-main .pick-strip { height: var(--space-4); }
   .theme-name { margin-top: 0; }

@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type RefObject } from 'react'
+import { useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { OTHER_FAMILY, stripOf, variantLabel, type Theme } from '../lib/looks'
 import './LookPicker.css'
 
@@ -9,10 +9,11 @@ interface Props {
   lookId: string | null
   onLook: (id: string | null) => void
   popRef: RefObject<HTMLDivElement | null>
+  favourites: { text: string; count: number; onShowAll: () => void } | null   // set while the favourites filter is on
 }
 
 /** One card per theme: its main variant's strip, then the variants as chips. Non-modal, so the board stays live behind it. */
-export function LookPicker({ themes, lookId, onLook, popRef }: Props) {
+export function LookPicker({ themes, lookId, onLook, popRef, favourites }: Props) {
   const current = themes.findIndex((t) => t.variants.some((s) => s.id === lookId))
   const mains = useRef<(HTMLButtonElement | null)[]>([])
 
@@ -35,9 +36,20 @@ export function LookPicker({ themes, lookId, onLook, popRef }: Props) {
 
   return (
     <div id={PICKER_ID} ref={popRef} popover="auto" className="picker" role="dialog" aria-label="Choose a theme">
-      <div className="picker-head">
-        <h2 className="picker-title">Themes</h2>
-        <p className="picker-hint">A card opens its main variant; the chips under it pick another.</p>
+      <div className={`picker-head${favourites ? ' picker-head-fav' : ''}`}>
+        {favourites ? (
+          <>
+            <h2 className="picker-title">Favourites</h2>
+            <p className="picker-hint">Only the looks you hearted. Copy the list to send it on.</p>
+            <CopyList text={favourites.text} count={favourites.count} />
+            <button type="button" className="btn" onClick={favourites.onShowAll}>Show all</button>
+          </>
+        ) : (
+          <>
+            <h2 className="picker-title">Themes</h2>
+            <p className="picker-hint">A card opens its main variant; the chips under it pick another.</p>
+          </>
+        )}
         <button type="button" className="btn picker-close" popoverTarget={PICKER_ID} popoverTargetAction="hide">
           Close
         </button>
@@ -89,5 +101,29 @@ export function LookPicker({ themes, lookId, onLook, popRef }: Props) {
         })}
       </div>
     </div>
+  )
+}
+
+/** Copies the favourites as plain lines, ready to paste into a chat. If the browser refuses, the text is shown to copy by hand. */
+function CopyList({ text, count }: { text: string; count: number }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'manual'>('idle')
+  const copy = () => navigator.clipboard.writeText(text).then(() => setState('copied'), () => setState('manual'))
+  return (
+    <>
+      <button type="button" className="btn" onClick={() => void copy()}>Copy list</button>
+      <span className="picker-copied" role="status">
+        {state === 'copied' && `Copied ${count} ${count === 1 ? 'line' : 'lines'}. Paste it in a message.`}
+      </span>
+      {state === 'manual' && (
+        <textarea
+          className="picker-copy-text"
+          readOnly
+          aria-label="Your favourites, to copy"
+          value={text}
+          rows={Math.min(count, 6)}
+          ref={(el) => el?.select()}
+        />
+      )}
+    </>
   )
 }
