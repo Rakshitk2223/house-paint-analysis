@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadProject, saveProject, SaveConflict } from '../lib/api'
+import { shareMode } from '../lib/share'
 import type { Project } from '../lib/types'
 
 /** An edit is a pure function, so it can be re-applied on top of a fresher copy after a 412. */
@@ -82,6 +83,7 @@ export function useProject() {
   useEffect(() => { flushRef.current = flush }, [flush])
 
   const edit = useCallback((e: Edit) => {
+    if (shareMode()) return   // read-only copy: no edit UI is shown, and none is kept
     pending.current.push(e)
     showLocal()
     setSave((s) => (s.kind === 'error' ? s : { kind: 'pending' }))

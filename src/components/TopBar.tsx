@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { shareMode } from '../lib/share'
 import { OTHER_FAMILY, stepTheme, stepVariant, stripOf, themeIndex, themesOf, variantLabel, type Theme } from '../lib/looks'
 import type { Scheme } from '../lib/types'
 import type { SaveState } from '../state/useProject'
@@ -36,7 +37,7 @@ export function TopBar({ schemes, lookId, onLook, holding, onHold, save, onRetry
 
   return (
     <header className="topbar" ref={ref}>
-      <h1 className="topbar-name">House paint</h1>
+      <h1 className="topbar-name">{shareMode() ? 'House paint: pick your favourite' : 'House paint'}</h1>
       <LookBar schemes={schemes} lookId={lookId} onLook={onLook} />
       <div className="topbar-end">
         <BeforeButton holding={holding} onHold={onHold} disabled={lookId === null} />
@@ -49,7 +50,7 @@ export function TopBar({ schemes, lookId, onLook, holding, onHold, save, onRetry
         >
           Details
         </button>
-        <SaveStatus save={save} onRetry={onRetry} />
+        {!shareMode() && <SaveStatus save={save} onRetry={onRetry} />}
       </div>
     </header>
   )

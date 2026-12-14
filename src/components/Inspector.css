@@ -73,6 +73,7 @@
 }
 
 .strip-code,
+.strip-hex,
 .strip-use {
   font-size: var(--text-xs);
   color: var(--text-muted);
@@ -170,7 +171,9 @@
 }
 
 .where-select,
+.where-value,
 .where-row .hex { grid-column: 2; }
+.where-value { font-size: var(--text-sm); color: var(--text-muted); }
 
 .where-select {
   inline-size: 100%;

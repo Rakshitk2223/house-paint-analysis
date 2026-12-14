@@ -3,6 +3,7 @@ import {
   customKey, kindName, onScheme, rowsByRoom, setAssign, setCustom, setPaletteHex, sourceFor, surfaceRows, usage,
   type SurfaceRow,
 } from '../lib/surfaces'
+import { shareMode } from '../lib/share'
 import type { PaletteColour, Project, Scheme } from '../lib/types'
 import type { Edit } from '../state/useProject'
 import { HexField } from './HexField'
@@ -66,11 +67,13 @@ function SchemeDetail({ scheme, rows, edit }: { scheme: Scheme; rows: SurfaceRow
               <span className="strip-text">
                 <span className="strip-name">{c.name}</span>
                 <span className="strip-code">{c.code ?? 'No shade code yet'}</span>
-                <HexField
-                  value={c.hex}
-                  label={`Colour code for ${c.name}`}
-                  onCommit={(hex) => edit(onScheme(scheme.id, setPaletteHex(c.key, hex)))}
-                />
+                {shareMode() ? <span className="strip-hex">{c.hex.toUpperCase()}</span> : (
+                  <HexField
+                    value={c.hex}
+                    label={`Colour code for ${c.name}`}
+                    onCommit={(hex) => edit(onScheme(scheme.id, setPaletteHex(c.key, hex)))}
+                  />
+                )}
                 <span className="strip-use">{usedOnLabel(counts.get(c.key) ?? 0)}</span>
               </span>
             </li>
@@ -136,6 +139,19 @@ function SurfaceLine({ row, scheme, edit }: { row: SurfaceRow; scheme: Scheme; e
     : source.key === null ? ORIGINAL
     : source.key
   const apply = (e: (s: Scheme) => Scheme) => edit(onScheme(scheme.id, e))
+
+  if (shareMode()) {
+    const said = colour ? colour.name || colour.hex.toUpperCase() : source.key === null ? 'Kept as photographed' : `${kindName(row.kind)} default (${defaultName})`
+    return (
+      <li className="where-row">
+        <span className="where-chip" data-empty={!colour} style={colour ? { background: colour.hex } : undefined} />
+        <span className="where-name" title={row.photos.length > 1 ? `Seen in ${row.photos.join(', ')}` : undefined}>
+          {row.name}
+        </span>
+        <span className="where-value">{said}</span>
+      </li>
+    )
+  }
 
   return (
     <li className="where-row">

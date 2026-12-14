@@ -3,6 +3,7 @@ import { BRUSH_SIZES, type Tool } from '../lib/brush'
 import type { Photo, Scheme } from '../lib/types'
 import { useLabelFix, type LabelFix } from '../state/useLabelFix'
 import { FixStage } from './FixStage'
+import { shareMode } from '../lib/share'
 import { PaintedPhoto } from './PaintedPhoto'
 import './Lightbox.css'
 
@@ -94,7 +95,7 @@ export function Lightbox({ photos, openId, scheme, showOriginal, onOpen, onClose
             <button type="button" className="btn" onClick={() => go(1)}>Next</button>
           </div>
         )}
-        <button
+        {!shareMode() && <button
           type="button"
           className="btn"
           aria-pressed={fixing}
@@ -103,7 +104,7 @@ export function Lightbox({ photos, openId, scheme, showOriginal, onOpen, onClose
           onClick={() => (fixing ? guard(() => setFixing(false)) : setFixing(true))}
         >
           Fix areas
-        </button>
+        </button>}
         <button type="button" className="btn" onClick={close}>Close</button>
       </header>
 
