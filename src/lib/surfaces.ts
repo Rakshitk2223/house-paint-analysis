@@ -10,6 +10,7 @@ export interface SurfaceRow {
   kind: RegionKind
   area: number        // summed photo fraction, for sorting biggest first
   photos: string[]    // photo titles it appears in
+  named: boolean      // listed in project.surfaces (a surface the designer named)
 }
 
 const KIND_NAME: Record<RegionKind, string> = { wall: 'Wall', ceiling: 'Ceiling', pillar: 'Pillar', cabinet: 'Cabinet' }
@@ -35,6 +36,7 @@ export function surfaceRows(project: Project): SurfaceRow[] {
         kind: region.kind,
         area: region.area,
         photos: [photo.title],
+        named: !!s,
       })
     }
   }

@@ -132,6 +132,15 @@
   list-style: none;
 }
 
+.where-more > summary {
+  padding-block: var(--space-2);
+  border-top: var(--hairline) solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.where-more > summary:hover { color: var(--text); }
+
 .where-row {
   display: grid;
   grid-template-columns: var(--space-4) minmax(0, 1fr);

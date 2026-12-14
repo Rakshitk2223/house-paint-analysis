@@ -80,14 +80,24 @@ function SchemeDetail({ scheme, rows, edit }: { scheme: Scheme; rows: SurfaceRow
       <section aria-labelledby="where-h">
         <h3 id="where-h" className="inspector-h">Where each colour goes</h3>
         {rows.length === 0 && <p className="inspector-mood">No paintable surfaces found in the photos yet.</p>}
-        {rowsByRoom(rows).map(([room, list]) => (
-          <div key={room} className="where-room">
-            <h4 className="where-room-name">{room}</h4>
-            <ul className="where-list">
-              {list.map((row) => <SurfaceLine key={row.key} row={row} scheme={scheme} edit={edit} />)}
-            </ul>
-          </div>
-        ))}
+        {rowsByRoom(rows).map(([room, list]) => {
+          // Named surfaces lead; the many small unnamed areas prep found fold away.
+          const named = list.filter((r) => r.named)
+          const other = list.filter((r) => !r.named)
+          const lines = (rs: SurfaceRow[]) => rs.map((row) => <SurfaceLine key={row.key} row={row} scheme={scheme} edit={edit} />)
+          return (
+            <div key={room} className="where-room">
+              <h4 className="where-room-name">{room}</h4>
+              {named.length > 0 && <ul className="where-list">{lines(named)}</ul>}
+              {other.length > 0 && (named.length > 0 ? (
+                <details className="where-more">
+                  <summary>Other detected areas ({other.length})</summary>
+                  <ul className="where-list">{lines(other)}</ul>
+                </details>
+              ) : <ul className="where-list">{lines(other)}</ul>)}
+            </div>
+          )
+        })}
       </section>
 
       {scheme.notes && (
