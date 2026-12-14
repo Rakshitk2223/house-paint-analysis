@@ -1,32 +1,34 @@
-# React + TypeScript + Vite
+# house-paint
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+See every room of the house in 3–4 complete colour looks, side by side, before choosing paint.
+Photos in, exact recolours out. The same wall gets the same shade in every photo, and nothing is redrawn.
 
-Currently, two official plugins are available:
+Local only. Your photos stay in `data/`, which git ignores.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Use it
 
-## React Compiler
+1. Put room photos in `data/inbox/`. HEIC from the iPhone is fine. Daylight, wide angle, with the
+   cupboards and sofa in frame works best.
+2. Find the walls, ceilings, pillars and cupboards in them (about 30 s a photo; the first run also downloads ~1.5 GB of models):
+   ```
+   npm run prep
+   ```
+   Check `data/previews/` to see what it found. Each surface is numbered and tagged W wall, C ceiling, P pillar, K cupboard/cabinet.
+3. Ask Claude to design the looks. It writes them into `data/project.json`.
+4. Open the app:
+   ```
+   npm run dev
+   ```
+5. Buy sample pots of the 2–3 finalists and paint a patch on the real wall before deciding.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Re-detect one photo (its surface labels reset): `npm run prep -- --redo <photo-id>`
 
-## Expanding the Oxlint configuration
+## First-time setup
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+npm install
+python3.12 -m venv prep/.venv
+prep/.venv/bin/pip install -r prep/requirements.txt
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+How it works, the data format and known gotchas: [CLAUDE.md](CLAUDE.md).

@@ -83,6 +83,7 @@ The app feathers only the outer edge (paintable vs not) with a 1–2px blur in J
 }
 ```
 - A region's colour comes from `assign[region.surface]`, then `defaults[region.kind]`. If neither is set, the region stays original.
+  `assign[surface] = null` explicitly keeps the original and overrides defaults (e.g. a stone chimney that ADE calls "wall").
 - `surface` ties regions in different photos to the same physical wall (hall view + corridor view).
   That's what keeps a wall the same colour across photos. Empty means the region is its own surface (`<photoId>#<regionId>`).
 - Prep never overwrites an existing photo entry unless `--redo <id>` is passed (that resets its labels and surfaces).
@@ -117,7 +118,8 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   and reflections in glass showcases "wall" (fix in the mask editor). The `swin.layernorm MISSING` load warning is harmless.
 - ✅ `npm run prep`, Vite data plugin (curl-tested: 412 stale/missing If-Match, 400 bad JSON/hex, path traversal 404),
   prep merge-on-write (a `--redo` keeps schemes, surfaces, room, title).
-- ⏳ Next: README for him; web lane: tokens.css, recolour lib, board + inspector, lightbox, mask editor (+ `PUT /api/labels/:id`).
+- ✅ README for him (usage + setup; points here). Preview tags: W wall, C ceiling, P pillar, K cabinet.
+- ⏳ Next, web lane: tokens.css, recolour lib, board + inspector, lightbox, mask editor (+ `PUT /api/labels/:id`).
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
   red/white cupboards), verify Asian Paints codes, screenshot all looks, ask him to pick.

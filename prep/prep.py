@@ -42,6 +42,7 @@ KINDS = {
     "pillar": {"column"},
     "cabinet": {"cabinet", "wardrobe", "chest"},  # chest = "chest of drawers"; wrap/vinyl candidates
 }
+TAGS = {"wall": "W", "ceiling": "C", "pillar": "P", "cabinet": "K"}  # preview labels; K so cabinet ≠ ceiling
 MIN_REGION = 0.004  # regions smaller than 0.4% of the photo are merged into a neighbour
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp"}
 
@@ -171,7 +172,7 @@ def preview(img: Image.Image, labels: np.ndarray, regions: list[dict]) -> Image.
         # Label at the pixel closest to the region's median point that is inside the region.
         cy, cx = np.median(ys), np.median(xs)
         k = np.argmin((ys - cy) ** 2 + (xs - cx) ** 2)
-        tag = f"{r['id']}{r['kind'][0].upper()}"
+        tag = f"{r['id']}{TAGS[r['kind']]}"
         draw.text((xs[k], ys[k]), tag, fill="white", font=font, anchor="mm", stroke_width=3, stroke_fill="black")
     return out
 

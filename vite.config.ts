@@ -64,6 +64,8 @@ function readBody(req: IncomingMessage): Promise<Buffer> {
 }
 
 // shortcut: dev-server only, no auth — move to a real API if this is ever hosted
+// Safe from DNS rebinding / other sites only because Vite's host check and CORS run before these
+// routes (tested: foreign Host → 403). Don't set server.allowedHosts: true or --host without adding a token.
 function houseData(): Plugin {
   return {
     name: 'house-paint-data',
