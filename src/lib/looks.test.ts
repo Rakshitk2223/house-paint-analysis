@@ -81,6 +81,10 @@ describe('stripOf', () => {
   it('drops repeated paint (a single-tone look uses one hex for body and accent)', () => {
     expect(stripOf(look('s', 'F', undefined, undefined, ['#BCA381', '#bca381', '#eaeae9']))).toEqual(['#bca381', '#eaeae9'])
   })
+
+  it('a tri look shows its three paints plus the ceiling white', () => {
+    expect(stripOf(look('t', 'F', undefined, undefined, ['#bca381', '#9a533d', '#5a6d52', '#eaeae9']))).toHaveLength(4)
+  })
 })
 
 describe('shortName', () => {

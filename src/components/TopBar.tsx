@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { OTHER_FAMILY, stepTheme, stepVariant, stripOf, themeIndex, themesOf, variantLabel, type Theme } from '../lib/looks'
 import type { Scheme } from '../lib/types'
 import type { SaveState } from '../state/useProject'
@@ -20,8 +20,22 @@ interface Props {
 }
 
 export function TopBar({ schemes, lookId, onLook, holding, onHold, save, onRetry, details, onDetails }: Props) {
+  const ref = useRef<HTMLElement>(null)
+
+  // The bar is one, two or three rows depending on the width; publish where it really ends,
+  // so the theme picker opens just under it instead of over its controls.
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const root = document.documentElement.style
+    const measure = () => root.setProperty('--topbar-bottom', `${el.getBoundingClientRect().bottom}px`)
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => { ro.disconnect(); root.removeProperty('--topbar-bottom') }
+  }, [])
+
   return (
-    <header className="topbar">
+    <header className="topbar" ref={ref}>
       <h1 className="topbar-name">House paint</h1>
       <LookBar schemes={schemes} lookId={lookId} onLook={onLook} />
       <div className="topbar-end">

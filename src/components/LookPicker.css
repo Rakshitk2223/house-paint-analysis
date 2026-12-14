@@ -2,9 +2,9 @@
    One card per theme: the main variant's strip and name, then its variants as small chips. */
 .picker {
   position: fixed;
-  inset: calc(var(--topbar-h) + var(--space-1)) var(--space-4) auto;
+  inset: calc(var(--topbar-bottom, var(--topbar-h)) + var(--space-1)) var(--space-4) auto;   /* --topbar-bottom: measured by TopBar */
   width: auto;   /* full width: more family columns, so every look fits without scrolling */
-  max-height: calc(100dvh - var(--topbar-h) - var(--space-6));
+  max-height: calc(100dvh - var(--topbar-bottom, var(--topbar-h)) - var(--space-6));
   margin: 0;
   padding: 0;
   border: var(--hairline) solid var(--border-strong);
@@ -119,7 +119,7 @@
   .picker {
     inset: auto 0 0;
     width: auto;
-    max-height: 80dvh;
+    max-height: min(80dvh, calc(100dvh - var(--topbar-bottom, var(--topbar-h)) - var(--space-1)));   /* never over the look bar */
     border-width: var(--hairline) 0 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
