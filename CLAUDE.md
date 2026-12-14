@@ -166,7 +166,8 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   Moss & Mehendi, Brick & Biscuit, Peacock & Mustard: `DROP` in schemes3.py, recoverable from `data/backup-looks-v8.json`).
   Added the reviewer's 4 (`data/design/reviewer.json`: Sand & Ink, Oat, Espresso & Clay, Mushroom & Peacock, Stone & Slate; codes
   checked against the catalogue, ceiling 0765 Morning Glory). Wall fixes W1–W5 applied (hall-1/2/3 labels, `walls.md`; label
-  backups `data/backup-labels/*.before-review.png`). check_walls 0/0 is necessary, not sufficient: also look at a render.
+  backups `data/backup-labels/*.before-review.png`), then a–c: beam bands → `hall-beams`, hall-1 curtain unpainted, dining-1
+  plinth joins `kitchen-lower` (a wrap covers it; `*.before-abc.png`). check_walls 0/0 is necessary, not sufficient: also look at a render.
 - ✅ Share copy: `npm run build:share` (scripts/build-share.mjs: VITE_SHARE=1 build + only project.json, photos, labels;
   fails on GPS) behind a Netlify Edge Function password gate (`netlify/gate/gate.ts`, cookie = HMAC keyed by SHARE_PASSWORD,
   503 when unset, 10 guesses/min per IP). Deploy steps (pwsh) in README. Repo is public: the password lives only in Netlify env.
