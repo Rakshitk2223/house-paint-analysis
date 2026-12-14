@@ -1,14 +1,19 @@
-import { photoUrl } from '../lib/api'
 import { groupByRoom } from '../lib/rooms'
 import type { Project, Scheme } from '../lib/types'
+import { PaintedPhoto } from './PaintedPhoto'
 import './Board.css'
+
+// Grid photos are painted at this long side: sharp at 2x in a half-width column, cheap to repaint.
+const GRID_SIDE = 1200
 
 interface Props {
   project: Project
-  scheme: Scheme | null   // null = show the photos as taken
+  scheme: Scheme | null      // null = Original
+  showOriginal: boolean      // "Hold for before" is down
+  onOpen: (photoId: string) => void
 }
 
-export function Board({ project }: Props) {
+export function Board({ project, scheme, showOriginal, onOpen }: Props) {
   if (project.photos.length === 0) {
     return (
       <div className="app-note">
@@ -25,7 +30,9 @@ export function Board({ project }: Props) {
           <div className="board-grid">
             {photos.map((p) => (
               <figure key={p.id} className="board-photo">
-                <img src={photoUrl(p.id)} width={p.width} height={p.height} alt={p.title} loading="lazy" />
+                <button type="button" className="board-open" onClick={() => onOpen(p.id)} aria-label={`Open ${p.title} larger`}>
+                  <PaintedPhoto photo={p} scheme={scheme} maxSide={GRID_SIDE} showOriginal={showOriginal} />
+                </button>
                 <figcaption>{p.title}</figcaption>
               </figure>
             ))}

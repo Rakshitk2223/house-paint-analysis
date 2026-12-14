@@ -1,0 +1,74 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { photoUrl } from '../lib/api'
+import { getPrepared } from '../lib/pixels'
+import { regionColours, render, type Prepared } from '../lib/recolour'
+import type { Photo, Scheme } from '../lib/types'
+import './PaintedPhoto.css'
+
+interface Props {
+  photo: Photo
+  scheme: Scheme | null   // null = as photographed
+  maxSide: number         // working resolution (long side, px)
+  showOriginal?: boolean  // hold-to-compare: hide the paint without repainting
+  eager?: boolean         // prepare now instead of when scrolled near
+}
+
+/**
+ * The photo as taken, with the painted version on a canvas laid exactly on top.
+ * Comparing is instant because the original never goes away: the canvas is just hidden.
+ */
+export function PaintedPhoto({ photo, scheme, maxSide, showOriginal = false, eager = false }: Props) {
+  const wrap = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [near, setNear] = useState(eager)
+  const [prep, setPrep] = useState<{ key: string; data: Prepared } | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
+  const prepKey = `${photo.id}@${maxSide}`
+
+  // Prepare only once the photo is close to the screen.
+  useEffect(() => {
+    if (near || !wrap.current) return
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) setNear(true)
+    }, { rootMargin: '600px' })
+    io.observe(wrap.current)
+    return () => io.disconnect()
+  }, [near])
+
+  useEffect(() => {
+    if (!near) return
+    let live = true
+    getPrepared(photo, maxSide).then(
+      (data) => { if (live) { setPrep({ key: prepKey, data }); setFailed(null) } },
+      (err: Error) => { if (live) setFailed(err.message) },
+    )
+    return () => { live = false }
+  }, [near, photo, maxSide, prepKey])
+
+  const colours = useMemo(() => regionColours(scheme, photo), [scheme, photo])
+  const painted = scheme !== null && colours.some(Boolean)
+  const ready = prep?.key === prepKey ? prep.data : null
+
+  useEffect(() => {
+    const el = canvas.current
+    if (!ready || !el || !painted) return
+    el.width = ready.width
+    el.height = ready.height
+    const ctx = el.getContext('2d')
+    if (!ctx) return
+    const img = ctx.createImageData(ready.width, ready.height)
+    render(ready, colours, img.data)
+    ctx.putImageData(img, 0, 0)
+  }, [ready, colours, painted])
+
+  const paintVisible = painted && ready !== null && !showOriginal
+
+  return (
+    <div ref={wrap} className="painted" style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
+      <img src={photoUrl(photo.id)} alt={photo.title} width={photo.width} height={photo.height} loading="lazy" />
+      <canvas ref={canvas} aria-hidden="true" hidden={!paintVisible} />
+      {painted && !ready && !failed && near && <span className="painted-note">Painting…</span>}
+      {failed && <span className="painted-note painted-note-error">Can't paint this photo. {failed}</span>}
+    </div>
+  )
+}

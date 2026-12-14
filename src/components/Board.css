@@ -27,13 +27,14 @@
   margin: 0;
 }
 
-.board-photo img,
-.board-photo canvas {
+.board-open {
   display: block;
   width: 100%;
-  height: auto;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: none;
+  cursor: zoom-in;
 }
 
 .board-photo figcaption {

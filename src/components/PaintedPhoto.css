@@ -1,0 +1,33 @@
+.painted {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.painted > img,
+.painted > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.painted > canvas[hidden] { display: none; }
+
+.painted-note {
+  position: absolute;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  max-width: calc(100% - var(--space-4));
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: var(--text-xs);
+  color: var(--text);
+}
+
+.painted-note-error {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
