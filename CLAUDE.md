@@ -1,0 +1,131 @@
+# house-paint — whole-house repaint planner
+
+Personal tool for Rakshit. He's repainting his whole house and wants to see several complete
+colour "looks" applied to real photos of every room, side by side, before choosing.
+Input is **only photos** (no floor plan, no 3D model, no palette from him).
+
+## The brief, in his words, condensed
+- Today the house has the typical Indian "every wall a different bright colour" look: dark red,
+  pink, green, violet, maroon. He calls it "a museum / a zoo". He wants people to walk in and say
+  "wow, this is beautiful".
+- Target moods: calm, warm, royal, countryside, or similar current trends. Fewer colours, used
+  with intent, the same across the house.
+- **Fixed items the walls must suit:** kitchen cupboards in **red and white**, plus beds, sofa and
+  showcases (their colours come from the photos). Changing these costs extra.
+- **Escape hatch:** if a look truly needs it, the cupboards can get vinyl wrap or wallpaper stickers.
+  Show that only as an explicit option inside a look, never as the default.
+- Free to break the old pattern. Example: a ceiling pillar with 3 faces (bottom light pink, the two
+  sides red) can get 3 different new colours, or one. That's a design call, left to us.
+- Photos include furniture, TV and appliances. That's expected: only wall, ceiling and pillar pixels
+  are ever repainted.
+- Brand: Asian Paints (India) by default. **Never invent shade codes.** Look them up on
+  asianpaints.com, or show hex only and say so. Real codes are what he'll hand the painter.
+- Always end with: buy sample pots of the 2–3 finalists and paint a patch on the real wall.
+
+## Decisions already made (don't relitigate)
+| Rejected | Why |
+|---|---|
+| Gemini / generative recolour | It redraws the whole image, so shade, light and even furniture drift between photos. That's the exact problem he came with. |
+| Photos → 3D house (photogrammetry, splats) | One photo per wall can't be stitched, and colour is baked into points, so walls can't be cleanly recoloured. |
+| 3D dollhouse (Apple RoomPlan) | Possible later add-on for checking how colours flow between rooms, only if he has a LiDAR iPhone. Useless for judging the shades themselves. |
+| Existing apps (Asian Paints visualiser, PPG, Housepaint AI…) | One photo at a time. No whole-house view across rooms, or exterior-only. |
+
+**What this app does instead:** detect surfaces once per photo, then recolour those pixels with an
+exact colour in a deterministic, mask-based way. The same surface gets the same colour in every photo.
+**Claude is the designer:** Claude looks at the photos, notes the fixed items, and writes 3–4 complete
+looks into `data/project.json`. The app renders them. No LLM is called from inside the app.
+
+## Architecture
+```
+data/inbox/*.jpg|heic  --npm run prep (prep/prep.py)-->  data/photos, data/labels, data/previews, data/project.json
+                                                                    |
+                                     Vite dev server middleware (read/write data/) --> React app renders looks
+```
+- **Prep is Python** (`prep/.venv`, Python 3.12, torch 2.15 + transformers 5.27, pillow-heif, scipy).
+  - Mask2Former `facebook/mask2former-swin-large-ade-semantic` (ADE20K) labels each pixel: wall,
+    ceiling, column (=pillar), cabinet/wardrobe/chest, or other (furniture, TV, pictures, doors: untouched).
+  - SAM `facebook/sam-vit-base` (automatic masks) splits a class into separate surfaces (corners, pillar faces).
+    The smallest SAM parts claim pixels first. Blobs left over that are ≥0.4% of the photo become their own region.
+    Crumbs join the nearest region of the same kind, so the paintable area is fully covered.
+  - Run: `PYTORCH_ENABLE_MPS_FALLBACK=1 prep/.venv/bin/python prep/prep.py [--redo <id> ...]`
+    (`npm run prep` is **not yet** in package.json; add it).
+  - `HOUSE_PAINT_DATA=/some/dir` points prep at another data folder (used for test runs).
+- **App is React 19 + Vite 8 + TS** (template scaffold; default `App.tsx`/`App.css`/`index.css`/`assets` still
+  to be replaced). Local only: `npm run dev`. Photos are private, so don't deploy anywhere public.
+  A small Vite plugin in `vite.config.ts` should serve `data/` and accept writes (not built yet):
+  `GET /data/*`, `GET/PUT /api/project`, `PUT /api/labels/:id` (PNG).
+
+## Data contract (prep ⇄ app)
+`data/labels/<id>.png`: same size as `data/photos/<id>.jpg`, RGB, **red channel = region id**
+(1..250, 0 = never paint). One label per pixel, so seams between regions are hard edges (like a real paint line).
+The app feathers only the outer edge (paintable vs not) with a 1–2px blur in JS.
+
+`data/project.json`:
+```jsonc
+{
+  "photos": [{
+    "id": "kitchen-1", "title": "kitchen 1", "room": "",      // room: Claude/he fills in ("Kitchen")
+    "width": 1800, "height": 1350,
+    "regions": [{ "id": 1, "kind": "wall|ceiling|pillar|cabinet", "area": 0.12, "surface": "" }]
+  }],
+  // Below: written by Claude when designing. Not produced by prep. Shape is a proposal; refine it, keep it simple.
+  "surfaces": [{ "id": "hall-tv-wall", "name": "Hall – TV wall", "room": "Hall" }],
+  "schemes": [{
+    "id": "calm", "name": "Calm", "mood": "one-line intent",
+    "palette": [{ "key": "base", "name": "Shade name", "code": "AP 0000 (verified) or null", "hex": "#E9E3D8" }],
+    "defaults": { "wall": "base", "ceiling": "ceiling", "pillar": "base", "cabinet": null },  // null = leave as-is
+    "assign": { "hall-tv-wall": "accent" },          // surface id -> palette key; overrides defaults
+    "notes": "why it works with the red/white cupboards, sofa…"
+  }]
+}
+```
+- A region's colour comes from `assign[region.surface]`, then `defaults[region.kind]`. If neither is set, the region stays original.
+- `surface` ties regions in different photos to the same physical wall (hall view + corridor view).
+  That's what keeps a wall the same colour across photos. Empty means the region is its own surface (`<photoId>#<regionId>`).
+- Prep never overwrites an existing photo entry unless `--redo <id>` is passed (that resets its labels and surfaces).
+
+## Recolour (not built yet; spec)
+Per photo, precompute once: linear-light luminance `Y`, the region id per pixel, the feathered alpha,
+and the **median Y per region**. Render: `out_lin = target_lin * (Y / medianY[region])`, clamp, blend by alpha, back to sRGB.
+This keeps the photo's own shadows and light falloff, and the median point shows the exact swatch.
+One pass over the pixels per look switch (about 30 ms at 1800px). Cabinets use the same maths: a solid wrap colour.
+
+## UI direction (tokens to write in `src/styles/tokens.css`)
+Structure block copied from `~/.claude/skills/design-system/themes/_structure.css` (fixed scales).
+Theme, "viewing booth": **chrome is pure neutral grey, with no hue anywhere**, so the only colour on screen is paint.
+That stops the UI biasing his colour judgement, and it's the one signature move. Accent = near-black ink.
+Fonts are already installed: `@fontsource-variable/newsreader` (shade and look names, fan-deck feel) and
+`@fontsource-variable/instrument-sans` (UI). Archetype: **canvas + inspector**.
+- L0 top bar: look switcher (Original + each scheme) and a hold-to-compare "Before" button.
+- L1: grid of every room photo rendered in the current look (2 columns desktop, 1 at 390px).
+- L2: right inspector (palette as a vertical paint-strip card: big chips, shade name, code, hex; where
+  each colour goes, grouped by room; the designer's note; editable hex per surface). Clicking a photo
+  opens a lightbox with a drag slider between before and after.
+- L2 editor route: fix a photo's regions (brush add/erase into a region, new region, set kind/surface), saved via the API.
+- Per his global rules: Playwright screenshots at desktop + 390px before calling UI done; run impeccable's detector.
+
+## Status (2026-12-14)
+- ✅ Repo scaffolded (Vite react-ts), fonts installed, `prep/.venv` built, models download fine (no Zscaler issue).
+- 🟡 `prep/prep.py` written, untested end to end. First test on 2 sample photos: models downloaded and
+  Mask2Former ran, then SAM failed with `post_process_for_mask_generation requires the Torchvision library`.
+  **Fix:** `prep/.venv/bin/pip install torchvision`, and add a `prep/requirements.txt`
+  (torch torchvision transformers pillow pillow-heif numpy scipy). Then rerun on the test data:
+  `HOUSE_PAINT_DATA=/private/tmp/claude-502/s/382045768126/scratchpad/testdata`. The scratchpad may be wiped;
+  if it is, get any furnished-room photo from Wikimedia Commons. Check `previews/` by eye: do walls split at corners,
+  and is the furniture left out?
+- ⏳ Next, in order: `.gitignore` (**must** ignore `data/` and `prep/.venv/` before any `git add`, since photos are
+  private and the venv is GBs), `npm run prep` script, Vite data plugin, tokens.css, recolour lib,
+  board + inspector, lightbox, mask editor, README for him.
+- ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
+  per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
+  red/white cupboards), verify Asian Paints codes, screenshot all looks, ask him to pick.
+- GitHub: he wants it pushable to his GitHub. Push and repo creation still need his OK. Keep the repo private or
+  keep `data/` out of it.
+
+## Gotchas
+- SAM runs on CPU on purpose (some ops are missing on MPS). It takes about 1–3 min per photo, so first run is slow; that's normal.
+- First prep run downloads ~1.5 GB of models into `~/.cache/huggingface`.
+- iPhone HEIC works through pillow-heif. EXIF rotation is applied. Photos are resized to 1800px on the long side (`MAX_SIDE`).
+- uint8 labels cap at 250 regions per photo.
+- ADE20K's "wall" can include light switches and wall-mounted shelves. Fix them in the editor, not in prep.
+- Daylight, wide-angle photos with the cupboards and sofa in frame give the best results. Tell him if a photo is too dark.
