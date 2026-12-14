@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "prep": "PYTORCH_ENABLE_MPS_FALLBACK=1 prep/.venv/bin/python prep/prep.py"
+    "prep": "PYTORCH_ENABLE_MPS_FALLBACK=1 prep/.venv/bin/python prep/prep.py",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
@@ -23,6 +24,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "oxlint": "^1.97.0",
     "typescript": "~7.0.2",
-    "vite": "^8.4.3"
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
   }
 }
