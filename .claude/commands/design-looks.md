@@ -29,6 +29,9 @@ For every photo, view `data/previews/<id>.jpg` (numbered regions: W wall, C ceil
   - The same wall seen in two photos gets the same surface. That is what keeps it one colour everywhere.
   - Pattern or texture splits of one flat wall merge into one surface. Real corners and pillar faces stay separate.
   - Each false wall gets its own surface (e.g. `hall-mirror`). Every scheme then sets `assign: {"hall-mirror": null}`.
+  - Only keep a region original if it is **mostly the object** (sticker, backpack, art). A region that is mostly plain wall
+    around frames or fairy lights must be painted: kept original, it leaves a halo of the old colour. Check every
+    keep-original region in the preview before deciding, and look twice at "laminate" or "panel": textured paint fools the eye.
   - Ids are kebab-case and readable (`hall-tv-wall`). Leave `surface` empty only for a region that really is alone.
 
 ## 3. Design 3–4 looks
