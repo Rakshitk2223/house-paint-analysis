@@ -143,11 +143,11 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   of the Year 2026) is code 7809, hex #D0C38F; AP's catalogue page still calls it "Chinese Tea", so the app names it
   "Moonlit Silk (catalogue: Chinese Tea)" (`NAMES` in apply3.py). v6 backed up in `data/backup-looks-v6.json`.
 - ✅ Looks v6 (2026-12-14, his ask "same colours are variants, not themes"): 14 themes, 64 looks. Each theme has variants
-  Standard (default) / Minimal accents / Bold accents / Tri-tone (if it has a third colour) / + cupboards / Tri-tone + cupboards;
+  Standard (default) / Bold accents / Tri-tone (if it has a third colour) / + cupboards / Tri-tone + cupboards (Minimal dropped in v18);
   merged themes keep their old look ids as extra variants (e.g. `terracotta` = Earth & Ink "Almond Sand body"). Six curated
   themes come first (`data/design/curated.json`, built on the teal sofa, the one fixed piece; cupboards = solid matte vinyl, hex
-  only). Placements: Minimal = TV wall + bed-head wall + study end wall; Standard adds the dining curtain wall, `hall-entry-wall`,
-  `passage-end-wall`; Bold adds `hall-sofa-wall` (stops at the door frame) and `bedroom-photo-wall`. Kitchen walls are never
+  only). Placements (since v18): Standard = TV wall + `passage-end-wall` + bed-head wall + study end wall; Bold adds the dining
+  curtain wall, `hall-entry-wall`, `hall-sofa-wall` (stops at the door frame) and `bedroom-photo-wall`. Kitchen walls are never
   accent; never accent the wall you wake up facing. Cupboard surfaces (kept as-is in paint variants): `kitchen-lower`,
   `kitchen-upper` (frames only, glass stays), `display-cabinet`, `bedroom-wardrobe`, one region per door colour. Shades: nearest AP
   match by CIEDE2000, ΔE kept in curated.json. Generator: `data/design/schemes3.py` via apply3.py. Backups:
@@ -161,6 +161,12 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 - ✅ Walls (2026-12-14): every wall plane is one surface, corner to corner (`data/design/walls.md`, evidence per plane). The
   "same wall, two colours" bug was blank regions falling back to defaults (hall-1 #12 by the entrance door stayed body in Bold).
   Five researched bodies that read pink were swapped to hue 72–85° (`swap_from` in researched.json, noted in each look).
+- ✅ Looks v18 (2026-12-14, his ask "lighter default"): 26 themes, 107 looks, one default each. Standard lost the dining curtain
+  wall and `hall-entry-wall` (accent share on the 5 hall/dining photos 43% → 9%). Dropped 5 themes (Wine & Linen, Nutmeg & Deccan,
+  Moss & Mehendi, Brick & Biscuit, Peacock & Mustard: `DROP` in schemes3.py, recoverable from `data/backup-looks-v8.json`).
+  Added the reviewer's 4 (`data/design/reviewer.json`: Sand & Ink, Oat, Espresso & Clay, Mushroom & Peacock, Stone & Slate; codes
+  checked against the catalogue, ceiling 0765 Morning Glory). Wall fixes W1–W5 applied (hall-1/2/3 labels, `walls.md`; label
+  backups `data/backup-labels/*.before-review.png`). check_walls 0/0 is necessary, not sufficient: also look at a render.
 - ✅ Share copy: `npm run build:share` (scripts/build-share.mjs: VITE_SHARE=1 build + only project.json, photos, labels;
   fails on GPS) behind a Netlify Edge Function password gate (`netlify/gate/gate.ts`, cookie = HMAC keyed by SHARE_PASSWORD,
   503 when unset, 10 guesses/min per IP). Deploy steps (pwsh) in README. Repo is public: the password lives only in Netlify env.
@@ -168,8 +174,7 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
   red/white cupboards), verify Asian Paints codes, screenshot all looks, ask him to pick.
-- GitHub: he wants it pushable to his GitHub. Push and repo creation still need his OK. Keep the repo private or
-  keep `data/` out of it.
+- ✅ GitHub: public repo `Rakshitk2223/house-paint-analysis`, `data/` stays out of it. Pushes still need his OK.
 
 ## Gotchas
 - `--redo` refuses a photo whose label PNG no longer matches its `labelSha` (hand-edited in the mask editor, or prepped
