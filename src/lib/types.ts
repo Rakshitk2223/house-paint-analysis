@@ -31,13 +31,13 @@ export interface PaletteColour {
   hex: string
 }
 
-export type Tone = 'single' | 'dual'
+export type Tone = 'single' | 'dual' | 'tri'
 
 export interface Scheme {
   id: string
   name: string
   family?: string   // colour family the look belongs to; missing = "Other"
-  tone?: Tone       // single = one wall colour, dual = body + accent
+  tone?: Tone       // single = one wall colour, dual = body + accent, tri = body + two accents
   mood: string
   palette: PaletteColour[]
   defaults: Partial<Record<RegionKind, string | null>>   // kind -> palette key; null = leave as-is

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { OTHER_FAMILY, lookFamilies, lookOrder, shortName, stepLook, stripOf, toneCount } from './looks'
+import { OTHER_FAMILY, lookFamilies, lookOrder, shortName, stepLook, stripOf, toneCount, tonesPresent, usableFilter } from './looks'
 import type { Scheme } from './types'
 
-const look = (id: string, family?: string, tone?: 'single' | 'dual', hexes = ['#aaaaaa']): Scheme => ({
+const look = (id: string, family?: string, tone?: 'single' | 'dual' | 'tri', hexes = ['#aaaaaa']): Scheme => ({
   id, name: id, family, tone, mood: '', notes: '', defaults: {}, assign: {},
   palette: hexes.map((hex, i) => ({ key: `k${i}`, name: '', code: null, hex })),
 })
@@ -69,5 +69,22 @@ describe('shortName', () => {
     expect(shortName({ ...look('x', 'Haldi & Honey'), name: 'Haldi & Honey – Ginger Root + Honey Oatmeal-N accent' }))
       .toBe('Ginger Root + Honey Oatmeal-N accent')
     expect(shortName({ ...look('y'), name: 'Terracotta' })).toBe('Terracotta')
+  })
+})
+
+describe('tone filter', () => {
+  it('offers only tones some look has, in a fixed order', () => {
+    const tri = [look('a', 'F', 'tri'), look('b', 'F', 'dual'), look('c')]
+    expect(tonesPresent(tri)).toEqual(['dual', 'tri'])
+  })
+
+  it('a remembered tone nobody uses any more falls back to All', () => {
+    const noSingles = [look('a', 'F', 'tri'), look('b', 'F', 'dual')]
+    expect(usableFilter(noSingles, 'single')).toBe('all')
+    expect(usableFilter(noSingles, 'tri')).toBe('tri')
+  })
+
+  it('a tri look shows its three paints plus the ceiling white', () => {
+    expect(stripOf(look('t', 'F', 'tri', ['#bca381', '#9a533d', '#5a6d52', '#eaeae9']))).toHaveLength(4)
   })
 })

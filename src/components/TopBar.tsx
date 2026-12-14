@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { OTHER_FAMILY, familyOf, shortName, stepLook, stripOf, type ToneFilter } from '../lib/looks'
+import { OTHER_FAMILY, familyOf, shortName, stepLook, stripOf, usableFilter, type ToneFilter } from '../lib/looks'
 import type { Scheme } from '../lib/types'
 import type { SaveState } from '../state/useProject'
 import { LookPicker, PICKER_ID } from './LookPicker'
@@ -41,7 +41,8 @@ export function TopBar({ schemes, lookId, onLook, filter, onFilter, holding, onH
   )
 }
 
-function LookBar({ schemes, lookId, onLook, filter, onFilter }: Pick<Props, 'schemes' | 'lookId' | 'onLook' | 'filter' | 'onFilter'>) {
+function LookBar({ schemes, lookId, onLook, filter: saved, onFilter }: Pick<Props, 'schemes' | 'lookId' | 'onLook' | 'filter' | 'onFilter'>) {
+  const filter = usableFilter(schemes, saved)
   const popRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const scheme = schemes.find((s) => s.id === lookId) ?? null

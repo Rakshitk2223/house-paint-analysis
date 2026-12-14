@@ -41,6 +41,16 @@ export function stepLook(schemes: Scheme[], filter: ToneFilter, current: string 
 /** Distinct paint colours of a look, in palette order, for its strip. */
 export const stripOf = (s: Scheme) => [...new Set(s.palette.map((c) => c.hex.toLowerCase()))]
 
+const TONE_ORDER: Tone[] = ['single', 'dual', 'tri']
+export const TONE_LABEL: Record<Tone, string> = { single: 'Single', dual: 'Dual', tri: 'Tri' }
+
+/** The tones the project's looks actually use, in a fixed order, so the filter never offers an empty tone. */
+export const tonesPresent = (schemes: Scheme[]): Tone[] => TONE_ORDER.filter((t) => schemes.some((s) => s.tone === t))
+
+/** A remembered filter for a tone no look has any more falls back to All. */
+export const usableFilter = (schemes: Scheme[], filter: ToneFilter): ToneFilter =>
+  filter === 'all' || tonesPresent(schemes).includes(filter) ? filter : 'all'
+
 export const toneCount = (schemes: Scheme[], filter: ToneFilter) => schemes.filter((s) => passes(s, filter)).length
 
 /** The name without its family prefix: "Haldi & Honey – Ginger Root" under Haldi & Honey reads "Ginger Root". */

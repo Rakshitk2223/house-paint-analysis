@@ -1,11 +1,10 @@
 import { useRef, type KeyboardEvent, type RefObject } from 'react'
-import { OTHER_FAMILY, lookFamilies, shortName, stripOf, toneCount, type ToneFilter } from '../lib/looks'
+import { OTHER_FAMILY, TONE_LABEL, lookFamilies, shortName, tonesPresent, stripOf, toneCount, type ToneFilter } from '../lib/looks'
 import type { Scheme } from '../lib/types'
 import './LookPicker.css'
 
 export const PICKER_ID = 'look-picker'
 
-const FILTERS: [ToneFilter, string][] = [['all', 'All'], ['single', 'Single'], ['dual', 'Dual']]
 
 interface Props {
   schemes: Scheme[]
@@ -44,7 +43,7 @@ export function LookPicker({ schemes, lookId, onLook, filter, onFilter, popRef }
       <div className="picker-head">
         <h2 className="picker-title">Looks</h2>
         <div className="picker-filter" role="group" aria-label="Tone">
-          {FILTERS.map(([f, label]) => (
+          {([['all', 'All'], ...tonesPresent(schemes).map((t) => [t, TONE_LABEL[t]])] as [ToneFilter, string][]).map(([f, label]) => (
             <button key={f} type="button" className="btn" aria-pressed={filter === f} onClick={() => onFilter(f)}>
               {label} <span className="picker-count">{toneCount(schemes, f)}</span>
             </button>
