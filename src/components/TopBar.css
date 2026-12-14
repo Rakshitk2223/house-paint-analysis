@@ -144,7 +144,8 @@
     order: 3;
     flex-basis: 100%;
   }
-  .look-current { flex: 1; min-width: 0; }
+  .look-current { flex: 1; min-width: 0; white-space: normal; }
+  .look-current .look-name { font-size: var(--text-base); }   /* wraps, so the shade names stay readable */
   .look-all { display: none; }   /* the sheet shows the counts */
   .look-original .look-name { font-size: var(--text-base); }
   .save-error { max-width: none; flex-basis: 100%; }

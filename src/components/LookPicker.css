@@ -2,8 +2,8 @@
    Families flow in columns; each family is one row of paint-strip chips. */
 .picker {
   position: fixed;
-  inset: calc(var(--topbar-h) + var(--space-1)) auto auto var(--space-6);
-  width: min(calc(var(--space-9) * 12), calc(100vw - 2 * var(--space-6)));
+  inset: calc(var(--topbar-h) + var(--space-1)) var(--space-4) auto;
+  width: auto;   /* full width: more family columns, so every look fits without scrolling */
   max-height: calc(100dvh - var(--topbar-h) - var(--space-6));
   margin: 0;
   padding: 0;
@@ -42,8 +42,8 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-9) * 3), 1fr));
   align-content: start;
-  gap: var(--space-5) var(--space-6);
-  padding: var(--space-4) var(--space-4) var(--space-6);
+  gap: var(--space-4) var(--space-6);
+  padding: var(--space-3) var(--space-4) var(--space-4);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -52,7 +52,7 @@
   color: var(--text-muted);
 }
 
-.picker-family { display: grid; gap: var(--space-2); align-content: start; }
+.picker-family { display: grid; gap: var(--space-1); align-content: start; }
 .picker-family-name {
   font-family: var(--font-shade);
   font-size: var(--text-lg);
@@ -61,7 +61,7 @@
 }
 .picker-chips {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));   /* room for real shade names on two lines */
   gap: var(--space-1);
 }
 
@@ -83,17 +83,18 @@
 }
 .pick-strip {
   display: flex;
-  height: var(--space-6);
+  height: var(--space-4);
   border-radius: var(--radius-sm);
   overflow: hidden;
 }
 .pick-strip > span { flex: 1; }
 .pick-name {
-  font-size: var(--text-sm);
+  display: grid;
+  align-content: start;
+  min-block-size: calc(2em * var(--leading-tight));   /* rows line up whether a look has one shade or two */
+  font-size: var(--text-xs);
   line-height: var(--leading-tight);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* Phones: a bottom sheet over the board. */

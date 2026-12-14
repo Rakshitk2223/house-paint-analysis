@@ -12,23 +12,24 @@ interface Props {
   project: Project
   scheme: Scheme | null
   edit: (e: Edit) => void
+  onClose: () => void
 }
 
-export function Inspector({ project, scheme, edit }: Props) {
-  // Phones: a bottom sheet that opens over the board. Desktop: always open.
-  const [open, setOpen] = useState(false)
+/** The look's palette, where each colour goes, and the designer's note. Shown when Details is on. */
+export function Inspector({ project, scheme, edit, onClose }: Props) {
   const rows = useMemo(() => surfaceRows(project), [project])
 
   return (
-    <aside className="inspector" data-open={open} aria-label="Look details">
-      <button type="button" className="inspector-handle" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <aside className="inspector" data-open="true" aria-label="Look details">
+      {/* Phones: the sheet's top bar names the look and closes the sheet. */}
+      <button type="button" className="inspector-handle" onClick={onClose}>
         <span className="inspector-handle-name">{scheme ? scheme.name : 'Original'}</span>
         {scheme && (
           <span className="look-strip" aria-hidden="true">
             {scheme.palette.slice(0, 8).map((c) => <span key={c.key} style={{ background: c.hex }} />)}
           </span>
         )}
-        <span className="inspector-handle-hint">{open ? 'Close' : 'Palette'}</span>
+        <span className="inspector-handle-hint">Close</span>
       </button>
 
       <div className="inspector-body">

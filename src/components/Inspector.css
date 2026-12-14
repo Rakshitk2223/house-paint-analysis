@@ -1,5 +1,6 @@
 .inspector {
   grid-area: inspector;
+  inline-size: var(--inspector-w);
   overflow-y: auto;
   background: var(--surface);
   border-left: var(--hairline) solid var(--border);
@@ -191,6 +192,7 @@
 /* Phones: a bottom sheet. Closed, it is one bar with the look name and its strip. */
 @media (max-width: 900px) {
   .inspector {
+    inline-size: auto;
     position: fixed;
     inset: auto 0 0;
     z-index: 3;

@@ -42,3 +42,10 @@ export function stepLook(schemes: Scheme[], filter: ToneFilter, current: string 
 export const stripOf = (s: Scheme) => [...new Set(s.palette.map((c) => c.hex.toLowerCase()))]
 
 export const toneCount = (schemes: Scheme[], filter: ToneFilter) => schemes.filter((s) => passes(s, filter)).length
+
+/** The name without its family prefix: "Haldi & Honey – Ginger Root" under Haldi & Honey reads "Ginger Root". */
+export function shortName(s: Scheme) {
+  const family = familyOf(s)
+  if (!s.name.startsWith(family)) return s.name
+  return s.name.slice(family.length).replace(/^[\s–—:,-]+/, '') || s.name
+}

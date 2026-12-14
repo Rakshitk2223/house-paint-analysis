@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { OTHER_FAMILY, lookFamilies, lookOrder, stepLook, stripOf, toneCount } from './looks'
+import { OTHER_FAMILY, lookFamilies, lookOrder, shortName, stepLook, stripOf, toneCount } from './looks'
 import type { Scheme } from './types'
 
 const look = (id: string, family?: string, tone?: 'single' | 'dual', hexes = ['#aaaaaa']): Scheme => ({
@@ -61,5 +61,13 @@ describe('stepLook', () => {
 describe('stripOf', () => {
   it('drops repeated paint (a single-tone look uses one hex for body and accent)', () => {
     expect(stripOf(look('s', 'F', 'single', ['#BCA381', '#bca381', '#eaeae9']))).toEqual(['#bca381', '#eaeae9'])
+  })
+})
+
+describe('shortName', () => {
+  it('drops the family prefix and its dash, and keeps names without one', () => {
+    expect(shortName({ ...look('x', 'Haldi & Honey'), name: 'Haldi & Honey – Ginger Root + Honey Oatmeal-N accent' }))
+      .toBe('Ginger Root + Honey Oatmeal-N accent')
+    expect(shortName({ ...look('y'), name: 'Terracotta' })).toBe('Terracotta')
   })
 })

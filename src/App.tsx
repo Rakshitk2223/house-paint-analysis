@@ -13,6 +13,7 @@ export default function App() {
   const { load, save, edit, retry, reload } = useProject()
   const [lookId, setLookId] = useLocalState<string | null>('look', null)
   const [filter, setFilter] = useLocalState<ToneFilter>('tone', 'all')
+  const [details, setDetails] = useLocalState('details', false)
   const [holding, setHolding] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
 
@@ -36,6 +37,8 @@ export default function App() {
         onHold={setHolding}
         save={save}
         onRetry={() => void retry()}
+        details={details}
+        onDetails={setDetails}
       />
       <main className="app-board" aria-busy={load.kind === 'loading'}>
         {load.kind === 'loading' && <p className="app-note">Loading the project…</p>}
@@ -48,7 +51,7 @@ export default function App() {
         )}
         {project && <Board project={project} scheme={scheme} showOriginal={holding} onOpen={setOpenId} />}
       </main>
-      {project && <Inspector project={project} scheme={scheme} edit={edit} />}
+      {project && details && <Inspector project={project} scheme={scheme} edit={edit} onClose={() => setDetails(false)} />}
       {project && openId && (
         <Lightbox
           photos={groupByRoom(project.photos).flatMap(([, photos]) => photos)}

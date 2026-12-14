@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { OTHER_FAMILY, familyOf, stepLook, stripOf, type ToneFilter } from '../lib/looks'
+import { OTHER_FAMILY, familyOf, shortName, stepLook, stripOf, type ToneFilter } from '../lib/looks'
 import type { Scheme } from '../lib/types'
 import type { SaveState } from '../state/useProject'
 import { LookPicker, PICKER_ID } from './LookPicker'
@@ -15,15 +15,26 @@ interface Props {
   onHold: (on: boolean) => void
   save: SaveState
   onRetry: () => void
+  details: boolean
+  onDetails: (on: boolean) => void
 }
 
-export function TopBar({ schemes, lookId, onLook, filter, onFilter, holding, onHold, save, onRetry }: Props) {
+export function TopBar({ schemes, lookId, onLook, filter, onFilter, holding, onHold, save, onRetry, details, onDetails }: Props) {
   return (
     <header className="topbar">
       <h1 className="topbar-name">House paint</h1>
       <LookBar schemes={schemes} lookId={lookId} onLook={onLook} filter={filter} onFilter={onFilter} />
       <div className="topbar-end">
         <BeforeButton holding={holding} onHold={onHold} disabled={lookId === null} />
+        <button
+          type="button"
+          className="btn"
+          aria-pressed={details}
+          title="The look's shade names, codes and where each colour goes"
+          onClick={() => onDetails(!details)}
+        >
+          Details
+        </button>
         <SaveStatus save={save} onRetry={onRetry} />
       </div>
     </header>
@@ -77,10 +88,11 @@ function LookBar({ schemes, lookId, onLook, filter, onFilter }: Pick<Props, 'sch
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-pressed={scheme !== null}
+        title={scheme ? scheme.name : undefined}
       >
         <span className="look-text">
           {scheme && familyOf(scheme) !== OTHER_FAMILY && <span className="look-family">{familyOf(scheme)}</span>}
-          <span className="look-name">{scheme ? scheme.name : 'Choose a look'}</span>
+          <span className="look-name">{scheme ? shortName(scheme) : 'Choose a look'}</span>
         </span>
         <span className="look-all">{schemes.length} looks</span>
         {scheme && (

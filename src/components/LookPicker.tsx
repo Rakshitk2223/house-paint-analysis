@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent, type RefObject } from 'react'
-import { OTHER_FAMILY, familyOf, lookFamilies, stripOf, toneCount, type ToneFilter } from '../lib/looks'
+import { OTHER_FAMILY, lookFamilies, shortName, stripOf, toneCount, type ToneFilter } from '../lib/looks'
 import type { Scheme } from '../lib/types'
 import './LookPicker.css'
 
@@ -14,12 +14,6 @@ interface Props {
   filter: ToneFilter
   onFilter: (f: ToneFilter) => void
   popRef: RefObject<HTMLDivElement | null>
-}
-
-/** "Terracotta & Sand – Single A" under the Terracotta & Sand heading reads as "Single A". */
-function shortName(s: Scheme, family: string) {
-  if (!s.name.startsWith(family)) return s.name
-  return s.name.slice(family.length).replace(/^[\s–—:,-]+/, '') || s.name
 }
 
 /** Every look, grouped by colour family, as paint-strip chips. Non-modal, so the board stays live behind it. */
@@ -68,7 +62,7 @@ export function LookPicker({ schemes, lookId, onLook, filter, onFilter, popRef }
             <div className="picker-chips">
               {looks.map((s) => {
                 const i = flat.indexOf(s)
-                const label = shortName(s, familyOf(s))
+                const label = shortName(s)
                 return (
                   <button
                     key={s.id}
@@ -79,13 +73,16 @@ export function LookPicker({ schemes, lookId, onLook, filter, onFilter, popRef }
                     aria-label={family === OTHER_FAMILY ? s.name : `${family}, ${label}`}
                     tabIndex={i === Math.max(0, current) ? 0 : -1}
                     className="pick"
-                    title={s.mood || undefined}
+                    title={[s.name, s.mood].filter(Boolean).join('\n')}
                     onClick={() => onLook(s.id)}
                   >
                     <span className="pick-strip" aria-hidden="true">
                       {stripOf(s).map((hex) => <span key={hex} style={{ background: hex }} />)}
                     </span>
-                    <span className="pick-name">{label}</span>
+                    <span className="pick-name">
+                      {/* "Body + Accent accent": body shade on one line, "+ accent" on the next. */}
+                      {label.split(' + ').map((part, k) => <span key={k}>{k ? `+ ${part}` : part}</span>)}
+                    </span>
                   </button>
                 )
               })}

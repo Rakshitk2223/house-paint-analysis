@@ -1,7 +1,7 @@
 /* Shell: canvas (board) + inspector, top bar across both. */
 .app {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--inspector-w);
+  grid-template-columns: minmax(0, 1fr) auto;   /* the inspector column exists only when Details is on */
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas: 'top top' 'board inspector';
   height: 100dvh;
@@ -9,8 +9,9 @@
 
 .app-board {
   grid-area: board;
-  overflow-y: auto;
-  padding: var(--space-5) var(--space-6) var(--space-7);
+  min-height: 0;
+  overflow: hidden;   /* the board fits itself to this box; nothing scrolls */
+  padding: var(--space-3) var(--space-4);
 }
 
 .app-note {
@@ -37,18 +38,12 @@
   transition: background var(--motion-fast) var(--ease), color var(--motion-fast) var(--ease);
 }
 .btn:hover:not(:disabled) { background: var(--accent-contrast); }
-.btn[aria-pressed='true'], .btn:active:not(:disabled) {
+.btn[aria-pressed='true'], .btn:active:not(:disabled),
+.btn[aria-pressed='true']:hover:not(:disabled) {   /* hover must not wash a pressed button's label out */
   background: var(--accent);
   color: var(--accent-contrast);
 }
 
 @media (max-width: 900px) {
-  .app {
-    display: block;
-    height: auto;
-  }
-  .app-board {
-    overflow: visible;
-    padding: var(--space-4) var(--space-4) var(--space-9);
-  }
+  .app-board { padding: var(--space-2); }
 }

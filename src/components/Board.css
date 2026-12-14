@@ -1,30 +1,26 @@
+/* Every photo on one screen: an equal grid that fills the board, each photo fitted inside its cell
+   (Board picks the column count that makes them largest). Rows and columns come from --cols/--rows. */
 .board {
   display: grid;
-  gap: var(--space-7);
-}
-
-.board-room {
-  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
   gap: var(--space-3);
-}
-
-.board-room-name {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  color: var(--text-muted);
-}
-
-.board-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: var(--space-5) var(--space-4);
+  height: 100%;
 }
 
 .board-photo {
   display: grid;
-  gap: var(--space-2);
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
   margin: 0;
+  container-type: size;
+}
+
+/* --ar = width / height: as wide as the cell allows without overflowing its height. */
+.board-fit {
+  position: relative;
+  inline-size: min(100cqw, 100cqh * var(--ar));
 }
 
 .board-open {
@@ -37,11 +33,20 @@
   cursor: zoom-in;
 }
 
+/* The caption sits on the photo, so it costs no height. */
 .board-photo figcaption {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-
-@media (max-width: 900px) {
-  .board-grid { grid-template-columns: minmax(0, 1fr); }
+  position: absolute;
+  left: var(--space-1);
+  bottom: var(--space-1);
+  max-width: calc(100% - var(--space-2));
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
 }
