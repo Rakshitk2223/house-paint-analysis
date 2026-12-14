@@ -92,7 +92,10 @@ The app feathers only the outer edge (paintable vs not) with a 1–2px blur in J
 
 ## Recolour (`src/lib/recolour.ts`)
 Per photo, precompute once: linear-light luminance `Y`, the region id per pixel, the feathered alpha,
-and the **median Y per region**. Render: `out_lin = target_lin * (Y / medianY[region])`, blend by alpha, back to sRGB.
+and the **median Y per region**. Render: `out_lin = target_lin × clamp((Y / medianY[region])^0.5, 0.6, 1.15)`, blend by alpha,
+back to sRGB (`SHADING` in recolour.ts). Why compressed: the full ratio (γ 1) washed light shades to near-white on HDR
+phone photos, where a wall's bright side is 2–3× its median. γ 0.5 plus the clamp keeps shadows and light falloff
+readable, while the paint keeps ≥86% of the swatch's chroma.
 When the scaled colour goes above 1, it rolls toward white at the target luminance rather than clamping each channel
 (per-channel clamping turned white chinking cyan).
 This keeps the photo's own shadows and light falloff, and the median point shows the exact swatch.
