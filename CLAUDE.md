@@ -126,7 +126,11 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 - ✅ iPhone HEIC checked (`sips`-made HEICs, incl. a portrait stored sideways with an `irot` rotation): upright, labels = photo size.
 - ✅ Web: viewing-booth tokens + app shell, recolour engine, board painting every photo. `npm test` = vitest.
 - ✅ `GET/PUT /api/labels/:id` (curl-tested: bad PNG/greyscale/palette/size/red 251 → 400, stale/missing If-Match → 412, oversize → 413).
-- ⏳ Next: `/design-looks` command + first looks on the samples; web: inspector, lightbox, mask editor.
+- ✅ His 8 photos prepped (`hall-1..3`, `dining-1..2`, `bedroom-1..2`, `study-1`; 3 min 40 s; originals stay in the gitignored
+  `house wal/`). `/design-looks` run once: 12 surfaces, 4 looks (Calm, Warm, Royal, Countryside), all verified Asian Paints codes.
+  False walls found: kitchen mosaic tiles, under-counter cupboards, door frames, the hall's wood laminate panel, tiled
+  skirting, paper decorations and fairy lights, study stickers/art. All are kept as photographed.
+- ⏳ Next: he picks finalists (renderer contrast fix in web first: he found Calm washed out); mask editor (web).
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
   red/white cupboards), verify Asian Paints codes, screenshot all looks, ask him to pick.
