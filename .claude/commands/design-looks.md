@@ -40,8 +40,12 @@ His moods: **Calm, Warm, Royal, Countryside** (or a current trend that fits bett
   plain words, why the look works with them, with the sofa and with the floor.
 - `defaults.cabinet` is `null` (leave as-is). A wrap or vinyl only goes in a separate look named "<Look> + cupboard
   wrap", and only if the look truly needs it.
-- **Shade names and codes**: Asian Paints. Look each one up (asianpaints.com, via web search or fetch). Set
-  `code` only when the page you read shows that exact name + code. Otherwise `code: null` and write
+- **Shade names and codes**: Asian Paints. The shade pages show name + code but no colour value. The catalogue's
+  own JSON has all three for ~2,200 shades, one colour family per call (`blues greens yellows browns whites
+  off-whites greys reds oranges pinks purples`):
+  `https://www.asianpaints.com/content/ap/en/home/colour-catalogue/blue-wall-colours/jcr:content/root/responsivegrid_602603264/responsivegrid_copy/shadelisting_copy.shade.json?selectedShadeFamily=<family>&language=en&shadeMapper=false`
+  → `shade[]` with `entityName`, `entityCode`, `shadeHexCode`, `pageUrl`. Set
+  `code` only when that data (or the shade page) shows that exact name + code. Otherwise `code: null` and write
   "hex only, no verified code" in `notes`. Never invent a code. `hex` is `#rrggbb`. If it isn't from the brand's
   page, it's your match from the swatch; say so in notes.
 
