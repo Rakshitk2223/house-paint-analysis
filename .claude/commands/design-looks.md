@@ -41,6 +41,11 @@ His moods: **Calm, Warm, Royal, Countryside** (or a current trend that fits bett
   white), at most one accent wall per room, and a pillar/trim colour if it helps.
 - Every look must work with the fixed items. The red-and-white cupboards are the hardest test. Say in `notes`, in
   plain words, why the look works with them, with the sofa and with the floor.
+- Beams, soffits and bulkhead bands get their own per-room surface (`hall-beams`…) set to the ceiling colour in every
+  look. Painted like the walls beside them, they merge into one flat band and the beam loses its edge.
+- Many looks: write them as shade pairs in `data/design/families.json` (four tones each: dual, swapped, all-body,
+  all-accent; give each `family` + `tone`, and name it "<Family> – <what's on the walls>"). Then render every look on two
+  photos and drop near-duplicates and looks too close to tell apart.
 - `defaults.cabinet` is `null` (leave as-is). A wrap or vinyl only goes in a separate look named "<Look> + cupboard
   wrap", and only if the look truly needs it.
 - **Shade names and codes**: Asian Paints. The shade pages show name + code but no colour value. The catalogue's

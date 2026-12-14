@@ -80,7 +80,8 @@ The app feathers only the outer edge (paintable vs not) with a 1–2px blur in J
     "palette": [{ "key": "base", "name": "Shade name", "code": "AP 0000 (verified) or null", "hex": "#E9E3D8" }],
     "defaults": { "wall": "base", "ceiling": "ceiling", "pillar": "base", "cabinet": null },  // null = leave as-is
     "assign": { "hall-tv-wall": "accent" },          // surface id -> palette key; overrides defaults
-    "notes": "why it works with the red/white cupboards, sofa…"
+    "notes": "why it works with the red/white cupboards, sofa…",
+    "family": "Terracotta & Sand", "tone": "single|dual"   // picker groups by family; name = "<family> – <walls>"
   }]
 }
 ```
@@ -130,13 +131,19 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 - ✅ iPhone HEIC checked (`sips`-made HEICs, incl. a portrait stored sideways with an `irot` rotation): upright, labels = photo size.
 - ✅ Web: viewing-booth tokens + app shell, recolour engine, board painting every photo. `npm test` = vitest.
 - ✅ `GET/PUT /api/labels/:id` (curl-tested: bad PNG/greyscale/palette/size/red 251 → 400, stale/missing If-Match → 412, oversize → 413).
+- ✅ Looks v3 (2026-12-14, his ask "more colours, single and dual tone"): 14 families, 47 looks. Per shade pair: dual, dual swapped,
+  all-body, all-accent; 9 near-duplicates or "zoo" looks dropped after review. 10 new pairs come from Asian Paints' own pages
+  (source URL in each look's notes). The 2026 Colour of the Year "Moonlit Silk" is left out: it isn't in AP's catalogue feed
+  (their code 7809 is "Chinese Tea"). Beams/soffits/bulkheads are their own surfaces (`hall-beams`, `dining-beams`,
+  `bedroom-beams`) in ceiling white in every look. Source of truth: `data/design/` (`python3 data/design/apply3.py in.json out.json`,
+  then PUT); v2 backed up in `data/backup-looks-v2.json`.
 - ✅ His 8 photos prepped (`hall-1..3`, `dining-1..2`, `bedroom-1..2`, `study-1`; 3 min 40 s; originals stay in the gitignored
   `house wal/`). `/design-looks` run; 11 surfaces. Looks v2 (bold, his ask): Terracotta,
   Forest, Monsoon, Haldi. Mid-tone body walls plus a deeper accent per room, white ceilings, all verified Asian Paints codes.
   v1 (Calm/Warm/Royal/Countryside) is backed up in `data/backup-looks-v1.json`. Kept as photographed: kitchen mosaic tiles,
   under-counter cupboards, doors and frames, tiled skirting, paper decorations, study sticker/backpack/art. The hall's
   textured maroon TV wall looks like laminate but is paint.
-- ⏳ Next: he picks finalists; prep hole-fill for unlabelled pockets (bedroom-1 beam); mask editor (web).
+- ⏳ Next: he picks finalists; mask editor (web). Hole-fill was dropped: the "pockets" were glare and real objects.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
   red/white cupboards), verify Asian Paints codes, screenshot all looks, ask him to pick.
