@@ -24,6 +24,34 @@ Local only. Your photos stay in `data/`, which git ignores.
 Re-detect one photo (its surface labels reset): `npm run prep -- --redo <photo-id>`
 (it refuses if you fixed that photo's surfaces in the app; add `--force` to throw those fixes away)
 
+## Share a read-only copy (Netlify)
+
+A copy the family can open on their phones: no editing, behind one password, hidden from search engines.
+It holds only `data/project.json` and the photos and labels it lists. The build refuses any photo that carries GPS.
+Deploy it from this Mac with the Netlify CLI, not from GitHub: `data/` isn't in git, so a GitHub build would have no photos.
+Run these in PowerShell (`pwsh`), in this folder.
+
+First time:
+```powershell
+npx netlify-cli login
+npx netlify-cli sites:create --name es124
+npx netlify-cli env:set SHARE_PASSWORD "<the family password>"
+npx netlify-cli deploy --prod --dir dist
+```
+`sites:create` links this folder to the new site. `deploy` runs `npm run build:share` (set in `netlify.toml`), bundles the
+password gate in `netlify/edge-functions/`, and uploads `dist/`. The site is `https://es124.netlify.app`.
+
+After the looks change, redeploy with `npx netlify-cli deploy --prod --dir dist`.
+To change the password, run `env:set` again, then redeploy. That logs everyone out.
+Without `SHARE_PASSWORD` the site answers 503 on every page. It never opens without a password.
+
+Take it down:
+```powershell
+$siteId = (Get-Content .netlify/state.json | ConvertFrom-Json).siteId
+npx netlify-cli sites:delete $siteId --force
+npx netlify-cli unlink
+```
+
 ## First-time setup
 
 ```

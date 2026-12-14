@@ -1,0 +1,14 @@
+# The read-only family copy (npm run build:share), deployed from the Mac with the Netlify CLI. Not a Git-connected
+# build: data/ is gitignored, so a build on Netlify would have no photos. Steps: README "Share a read-only copy".
+[build]
+  # Always the share build: without this, Netlify detects Vite and runs the plain `npm run build`, which empties dist/
+  # and ships the editing app with no photos. `netlify deploy` runs this, then bundles netlify/edge-functions.
+  command = "npm run build:share"
+  publish = "dist"
+
+# Keep it out of search engines (robots.txt in dist/ says the same).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    Referrer-Policy = "no-referrer"

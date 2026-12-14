@@ -31,3 +31,6 @@ data/
 prep/.venv/
 __pycache__/
 /house wal/
+
+# Local Netlify folder
+.netlify

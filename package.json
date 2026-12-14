@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:share": "node scripts/build-share.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "prep": "PYTORCH_ENABLE_MPS_FALLBACK=1 prep/.venv/bin/python prep/prep.py",
