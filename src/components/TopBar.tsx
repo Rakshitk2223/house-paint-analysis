@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { OTHER_FAMILY, familyOf, shortName, stepLook, stripOf, usableFilter, type ToneFilter } from '../lib/looks'
+import { OTHER_FAMILY, familyOf, lookOrder, shortName, stepLook, stripOf, usableFilter, type ToneFilter } from '../lib/looks'
 import type { Scheme } from '../lib/types'
 import type { SaveState } from '../state/useProject'
 import { LookPicker, PICKER_ID } from './LookPicker'
@@ -77,10 +77,17 @@ function LookBar({ schemes, lookId, onLook, filter: saved, onFilter }: Pick<Prop
 
   if (!hasLooks) return <span className="looks-empty">No looks written yet</span>
 
+  const order = lookOrder(schemes, filter).slice(1)   // the looks, without Original
+  const at = order.indexOf(lookId)
+
+  // display: contents: each piece below is its own cell in the top bar's grid, so none can push another.
   return (
     <div className="lookbar">
       <button type="button" className="look look-original" aria-pressed={lookId === null} onClick={() => onLook(null)}>
-        <span className="look-name">Original</span>
+        Original
+      </button>
+      <button type="button" className="btn look-step look-prev" aria-label="Previous look" title="Previous look ( [ )" onClick={() => step(-1)}>
+        <span aria-hidden="true">‹</span>
       </button>
       <button
         type="button"
@@ -89,27 +96,20 @@ function LookBar({ schemes, lookId, onLook, filter: saved, onFilter }: Pick<Prop
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-pressed={scheme !== null}
-        title={scheme ? scheme.name : undefined}
+        title={scheme ? `${scheme.name}\nClick to see every look` : 'Click to see every look'}
       >
-        <span className="look-text">
-          {scheme && familyOf(scheme) !== OTHER_FAMILY && <span className="look-family">{familyOf(scheme)}</span>}
-          <span className="look-name">{scheme ? shortName(scheme) : 'Choose a look'}</span>
+        <span className="look-chip" aria-hidden="true">
+          {scheme && stripOf(scheme).map((hex) => <span key={hex} style={{ background: hex }} />)}
         </span>
-        <span className="look-all">{schemes.length} looks</span>
-        {scheme && (
-          <span className="look-strip" aria-hidden="true">
-            {stripOf(scheme).map((hex) => <span key={hex} style={{ background: hex }} />)}
-          </span>
-        )}
+        <span className="look-family">{scheme ? (familyOf(scheme) === OTHER_FAMILY ? 'Look' : familyOf(scheme)) : `${schemes.length} looks`}</span>
+        <span className="look-name">{scheme ? shortName(scheme) : 'Choose a look'}</span>
       </button>
-      <div className="look-steps">
-        <button type="button" className="btn look-step" aria-label="Previous look" title="Previous look ( [ )" onClick={() => step(-1)}>
-          <span aria-hidden="true">‹</span>
-        </button>
-        <button type="button" className="btn look-step" aria-label="Next look" title="Next look ( ] )" onClick={() => step(1)}>
-          <span aria-hidden="true">›</span>
-        </button>
-      </div>
+      <button type="button" className="btn look-step look-next" aria-label="Next look" title="Next look ( ] )" onClick={() => step(1)}>
+        <span aria-hidden="true">›</span>
+      </button>
+      <span className="look-count" aria-label={at === -1 ? `${order.length} looks` : `Look ${at + 1} of ${order.length}`}>
+        {at === -1 ? '–' : at + 1} / {order.length}
+      </span>
       <LookPicker schemes={schemes} lookId={lookId} onLook={onLook} filter={filter} onFilter={onFilter} popRef={popRef} />
     </div>
   )

@@ -1,40 +1,42 @@
-/* Every photo on one screen: an equal grid that fills the board, each photo fitted inside its cell
-   (Board picks the column count that makes them largest). Rows and columns come from --cols/--rows. */
+/* Every photo on one screen in identical 4:3 cells (Board sizes them to the largest that fit).
+   The grid is centred as one block, so gutters are even and there are no loose bands between rows. */
 .board {
   display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
-  gap: var(--space-3);
+  place-content: center;
   height: 100%;
+  min-height: 0;
 }
 
-.board-photo {
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  grid-auto-rows: calc(var(--cell) * 3 / 4);
+  gap: var(--space-3);
+}
+
+/* A cell is the grey booth surround; the photo sits centred inside it, never cropped (cropping hides walls). */
+.board-cell {
+  position: relative;
   display: grid;
   place-items: center;
-  min-width: 0;
-  min-height: 0;
   margin: 0;
-  container-type: size;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
 }
 
-/* --ar = width / height: as wide as the cell allows without overflowing its height. */
-.board-fit {
-  position: relative;
-  inline-size: min(100cqw, 100cqh * var(--ar));
-}
-
+/* --ar = photo width / height: as large as the cell allows. Landscape 4:3 photos fill it exactly. */
 .board-open {
   display: block;
-  width: 100%;
+  inline-size: min(100%, calc(var(--cell) * 3 / 4 * var(--ar)));
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
   background: none;
   cursor: zoom-in;
 }
 
-/* The caption sits on the photo, so it costs no height. */
-.board-photo figcaption {
+/* The caption sits on the cell's bottom edge, so it costs no height. */
+.board-cell figcaption {
   position: absolute;
   left: var(--space-1);
   bottom: var(--space-1);

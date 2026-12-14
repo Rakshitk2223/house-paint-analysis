@@ -1,101 +1,125 @@
+/* One grid row with fixed tracks: wordmark · Original · ‹ · look · › · count · … · Hold · Details · status.
+   Nothing in a track depends on the look's name, so ‹ › and Original sit still while flipping. */
 .topbar {
   grid-area: top;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto auto auto var(--look-w) auto auto minmax(0, 1fr) auto;
+  grid-template-areas: 'brand orig prev look next count . end';
   align-items: center;
-  gap: var(--space-5);
-  min-height: var(--topbar-h);
+  column-gap: var(--space-2);
   padding: var(--space-2) var(--space-6);
   background: var(--surface);
   border-bottom: var(--hairline) solid var(--border);
 }
 
 .topbar-name {
-  font-size: var(--text-base);
-  font-weight: var(--weight-medium);
-  white-space: nowrap;
-}
-
-.topbar-end {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin-left: auto;
-}
-
-/* Look bar: Original and the current look stay in view; every look lives in the picker. */
-.lookbar {
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.look {
-  display: grid;
-  align-content: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-3);
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-sm);
-  background: none;
-  text-align: left;
-  white-space: nowrap;
-  transition: background var(--motion-fast) var(--ease);
-}
-.look:hover { background: var(--surface-2); }
-.look[aria-pressed='true'] {
-  border-color: var(--border-strong);
-  background: var(--surface-2);
-  box-shadow: inset 0 calc(-1 * var(--rule)) 0 var(--accent);
-}
-.look-current[aria-expanded='true'] { background: var(--accent-contrast); }
-
-.look-current {
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--space-4);
-  min-width: calc(var(--space-9) * 3);
-}
-.look-text { display: grid; min-width: 0; }
-.look-family {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.look-all {
-  align-self: center;
+  grid-area: brand;
+  margin-right: var(--space-4);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
-  color: var(--text-muted);
+  white-space: nowrap;
 }
-.look-current .look-strip { grid-column: 1 / -1; }
 
-.look-name {
+.lookbar { display: contents; }
+.look-original { grid-area: orig; }
+.look-prev { grid-area: prev; }
+.look-current { grid-area: look; }
+.look-next { grid-area: next; }
+.look-count { grid-area: count; }
+
+.topbar-end {
+  grid-area: end;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.topbar-end .btn { block-size: var(--control-h); padding-inline: var(--space-4); white-space: nowrap; }
+
+/* Look controls: one height, hairline boxes, pressed = ink rule underneath. */
+.look {
+  block-size: var(--control-h);
+  padding: var(--space-2) var(--space-3);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  text-align: left;
+  transition: background var(--motion-fast) var(--ease);
+}
+.look:hover { background: var(--accent-contrast); }
+.look[aria-pressed='true'] { box-shadow: inset 0 calc(-1 * var(--rule)) 0 var(--accent); }
+.look-current[aria-expanded='true'] { background: var(--accent-contrast); }
+
+.look-original {
   font-family: var(--font-shade);
   font-size: var(--text-lg);
+  white-space: nowrap;
+}
+
+/* The current look: a vertical paint chip, the family, then the name on at most two lines. */
+.look-current {
+  display: grid;
+  grid-template-columns: var(--space-3) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: var(--space-3);
+  min-inline-size: 0;
+  padding-left: var(--space-2);
+}
+.look-chip {
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 var(--hairline) var(--border);
+}
+.look-chip > span { flex: 1; }
+.look-family {
+  font-size: var(--text-xs);
   line-height: var(--leading-tight);
+  color: var(--text-muted);
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.look-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-family: var(--font-shade);
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+}
 
+.look-step {
+  justify-self: start;   /* a wide row above must never stretch the arrows */
+  block-size: var(--control-h);
+  min-inline-size: var(--space-7);
+  justify-content: center;
+  font-size: var(--text-xl);
+  line-height: 1;
+}
+
+.look-count {
+  justify-self: start;
+  min-inline-size: 7ch;   /* "18 / 18" never widens the row */
+  padding-left: var(--space-2);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* The inspector's phone handle reuses the strip. */
 .look-strip {
   display: flex;
   height: var(--space-1);
 }
 .look-strip > span { flex: 1; min-width: var(--space-3); }
 
-.look-steps { display: flex; gap: var(--space-1); }
-.look-step {
-  align-self: stretch;
-  justify-content: center;
-  min-width: var(--space-7);
-  font-size: var(--text-xl);
-  line-height: 1;
-}
-
 .looks-empty {
-  align-self: center;
-  padding-inline: var(--space-3);
+  grid-area: look;
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
@@ -104,6 +128,7 @@
 .before { user-select: none; -webkit-touch-callout: none; touch-action: none; }
 
 .save {
+  min-inline-size: 13ch;   /* "Unsaved changes" fits, so the status never shifts the buttons */
   font-size: var(--text-sm);
   color: var(--text-muted);
   white-space: nowrap;
@@ -131,23 +156,34 @@
   -webkit-box-orient: vertical;
 }
 
+/* Narrower than the one-row header needs: row 1 = wordmark and actions, row 2 = Original · ‹ · look (fills) · › · count. */
+@media (max-width: 1200px) {
+  .topbar {
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'brand brand brand brand end'
+      'orig prev look next count';
+    row-gap: var(--space-2);
+  }
+}
+
+/* Phones: the same two rows, tighter, and the count gives its room to the look's name. */
 @media (max-width: 900px) {
   .topbar {
     position: sticky;
     top: 0;
     z-index: 2;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-3);
-    padding: var(--space-2) var(--space-4);
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'brand brand end end'
+      'orig prev look next';
+    padding: var(--space-2) var(--space-3);
   }
-  .lookbar {
-    order: 3;
-    flex-basis: 100%;
-  }
-  .look-current { flex: 1; min-width: 0; white-space: normal; }
-  .look-current .look-name { font-size: var(--text-base); }   /* wraps, so the shade names stay readable */
-  .look-all { display: none; }   /* the sheet shows the counts */
-  .look-original .look-name { font-size: var(--text-base); }
-  .save-error { max-width: none; flex-basis: 100%; }
-  .topbar-end { flex-wrap: wrap; justify-content: flex-end; }
+  .look-count { display: none; }
+  .look-original { font-size: var(--text-base); padding-inline: var(--space-3); }
+  .topbar-name { margin-right: 0; }
+  .topbar-end { gap: var(--space-1); }
+  .topbar-end .btn { block-size: var(--space-7); padding-inline: var(--space-2); }
+  .save { min-inline-size: 0; }
+  .save-error { grid-column: 1 / -1; max-width: none; }
 }

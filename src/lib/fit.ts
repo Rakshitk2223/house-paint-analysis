@@ -1,23 +1,26 @@
+/** Shape every board cell has: the photos are 4:3; a portrait photo is centred inside its 4:3 cell. */
+export const CELL_RATIO = 4 / 3
+
+export interface CellLayout { cols: number; rows: number; cell: number }   // cell = width in px
+
 /**
- * How many columns make the photos largest when all of them must fit in a w×h box with no scrolling.
- * Each photo keeps its own shape inside an equal cell, so a mixed portrait/landscape set still packs well.
- * @param sizes [width, height] of each photo
+ * The grid of n identical cells (width / height = ratio) that makes the cells largest while all of
+ * them fit in a w×h box with `gap` between, so the whole house is on one screen with no scrolling.
  */
-export function bestColumns(sizes: [number, number][], w: number, h: number, gap: number): number {
-  let best = 1
-  let bestArea = -1
-  for (let cols = 1; cols <= sizes.length; cols++) {
-    const rows = Math.ceil(sizes.length / cols)
-    const cw = (w - gap * (cols - 1)) / cols
-    const ch = (h - gap * (rows - 1)) / rows
-    if (cw <= 0 || ch <= 0) continue
-    let area = 0
-    for (const [pw, ph] of sizes) {
-      const ar = pw / ph
-      const shown = Math.min(cw, ch * ar)   // width the photo gets inside its cell
-      area += shown * (shown / ar)
-    }
-    if (area > bestArea) { bestArea = area; best = cols }
+export function cellLayout(n: number, w: number, h: number, gap: number, ratio = CELL_RATIO): CellLayout {
+  const options: (CellLayout & { fill: number })[] = []
+  for (let cols = 1; cols <= Math.max(1, n); cols++) {
+    const rows = Math.ceil(n / cols) || 1
+    const byWidth = (w - gap * (cols - 1)) / cols
+    const byHeight = ((h - gap * (rows - 1)) / rows) * ratio
+    const cell = Math.max(0, Math.floor(Math.min(byWidth, byHeight)))
+    const fill = h > 0 ? (rows * (cell / ratio) + gap * (rows - 1)) / h : 0   // how much of the height the grid uses
+    options.push({ cols, rows, cell, fill })
   }
-  return best
+  // Largest cells win; within 3% of the largest, the grid that fills the height wins, because empty
+  // bands under the header read as wasted space while side margins read as a page.
+  const top = Math.max(...options.map((o) => o.cell))
+  const near = options.filter((o) => o.cell >= top * 0.97)
+  const best = near.reduce((a, b) => (b.fill > a.fill ? b : a))
+  return { cols: best.cols, rows: best.rows, cell: best.cell }
 }

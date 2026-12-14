@@ -51,4 +51,6 @@
   --swatch-lg: var(--space-8);
   --inspector-w: 360px;
   --topbar-h: var(--space-8);
+  --control-h: var(--space-8);                    /* every top-bar control is this tall, so the row never jumps */
+  --look-w: calc(var(--space-9) * 3.5);           /* the current-look block: fixed, so ‹ › never move */
 }
