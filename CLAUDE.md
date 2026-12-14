@@ -135,10 +135,13 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 - ✅ `GET/PUT /api/labels/:id` (curl-tested: bad PNG/greyscale/palette/size/red 251 → 400, stale/missing If-Match → 412, oversize → 413).
 - ✅ Looks v3 (2026-12-14, his ask "more colours, single and dual tone"): 14 families, 47 looks. Per shade pair: dual, dual swapped,
   all-body, all-accent; 9 near-duplicates or "zoo" looks dropped after review. 10 new pairs come from Asian Paints' own pages
-  (source URL in each look's notes). The 2026 Colour of the Year "Moonlit Silk" is left out: it isn't in AP's catalogue feed
-  (their code 7809 is "Chinese Tea"). Beams/soffits/bulkheads are their own surfaces (`hall-beams`, `dining-beams`,
+  (source URL in each look's notes). Beams/soffits/bulkheads are their own surfaces (`hall-beams`, `dining-beams`,
   `bedroom-beams`) in ceiling white in every look. Source of truth: `data/design/` (`python3 data/design/apply3.py in.json out.json`,
   then PUT); v2 backed up in `data/backup-looks-v2.json`.
+- ✅ Looks v7 (2026-12-14): 27 themes, 140 looks = the 14 below + 13 researched themes after them (`data/design/researched.json`,
+  codes checked against the AP catalogue, source URLs in each look's notes, cupboard vinyl hex estimated). Moonlit Silk (AP Colour
+  of the Year 2026) is code 7809, hex #D0C38F; AP's catalogue page still calls it "Chinese Tea", so the app names it
+  "Moonlit Silk (catalogue: Chinese Tea)" (`NAMES` in apply3.py). v6 backed up in `data/backup-looks-v6.json`.
 - ✅ Looks v6 (2026-12-14, his ask "same colours are variants, not themes"): 14 themes, 64 looks. Each theme has variants
   Standard (default) / Minimal accents / Bold accents / Tri-tone (if it has a third colour) / + cupboards / Tri-tone + cupboards;
   merged themes keep their old look ids as extra variants (e.g. `terracotta` = Earth & Ink "Almond Sand body"). Six curated
@@ -148,7 +151,7 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   accent; never accent the wall you wake up facing. Cupboard surfaces (kept as-is in paint variants): `kitchen-lower`,
   `kitchen-upper` (frames only, glass stays), `display-cabinet`, `bedroom-wardrobe`, one region per door colour. Shades: nearest AP
   match by CIEDE2000, ΔE kept in curated.json. Generator: `data/design/schemes3.py` via apply3.py. Backups:
-  `data/backup-looks-v3.json` … `-v5.json`; hand-edited labels in `data/backup-labels/`.
+  `data/backup-looks-v3.json` … `-v6.json`; hand-edited labels in `data/backup-labels/`.
 - ✅ His 8 photos prepped (`hall-1..3`, `dining-1..2`, `bedroom-1..2`, `study-1`; 3 min 40 s; originals stay in the gitignored
   `house wal/`). `/design-looks` run; 11 surfaces. Looks v2 (bold, his ask): Terracotta,
   Forest, Monsoon, Haldi. Mid-tone body walls plus a deeper accent per room, white ceilings, all verified Asian Paints codes.
