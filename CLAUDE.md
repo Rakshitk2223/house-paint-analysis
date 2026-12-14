@@ -158,6 +158,12 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   v1 (Calm/Warm/Royal/Countryside) is backed up in `data/backup-looks-v1.json`. Kept as photographed: kitchen mosaic tiles,
   under-counter cupboards, doors and frames, tiled skirting, paper decorations, study sticker/backpack/art. The hall's
   textured maroon TV wall looks like laminate but is paint.
+- ✅ Walls (2026-12-14): every wall plane is one surface, corner to corner (`data/design/walls.md`, evidence per plane). The
+  "same wall, two colours" bug was blank regions falling back to defaults (hall-1 #12 by the entrance door stayed body in Bold).
+  Five researched bodies that read pink were swapped to hue 72–85° (`swap_from` in researched.json, noted in each look).
+- ✅ Share copy: `npm run build:share` (scripts/build-share.mjs: VITE_SHARE=1 build + only project.json, photos, labels;
+  fails on GPS) behind a Netlify Edge Function password gate (`netlify/gate/gate.ts`, cookie = HMAC keyed by SHARE_PASSWORD,
+  503 when unset, 10 guesses/min per IP). Deploy steps (pwsh) in README. Repo is public: the password lives only in Netlify env.
 - ⏳ Next: he picks finalists, then prune the rest. Hole-fill was dropped: the "pockets" were glare and real objects.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
@@ -173,6 +179,10 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 - SAM runs on CPU on purpose (some ops are missing on MPS). About 20 s per photo plus ~10 s model load per run on this Mac,
   so 20 photos take about 7–8 min. The first run ever also downloads ~1.5 GB of models.
 - First prep run downloads ~1.5 GB of models into `~/.cache/huggingface`.
+- Run `python3 data/design/check_walls.py data/project.json` after any surface or label change; it must print 0 blanks / 0 conflicts.
+- netlify.toml must keep `command = "npm run build:share"`: without it Netlify detects Vite, runs the plain build, and ships no photos.
+- `netlify dev` can't load edge functions behind Zscaler (its Deno ignores DENO_CERT); test the gate with vitest
+  (`netlify/gate/gate.test.ts`) or run the functions under `~/Library/Preferences/netlify/deno-cli/deno` with a stub context.
 - iPhone HEIC works through pillow-heif: libheif applies the HEIF `irot` rotation and resets EXIF orientation to 1, so
   `exif_transpose` can't double-rotate. Photos are resized to 1800px on the long side (`MAX_SIDE`).
 - Photo id = filename slug, so `IMG_1234.HEIC` and `IMG_1234.JPG` collide (the later one wins). Keep one format per shot.
