@@ -182,6 +182,25 @@ def load_project() -> dict:
     return {"photos": [], "schemes": []}
 
 
+def save_photo(entry: dict) -> None:
+    """Merge one photo entry into project.json without losing edits the app saved meanwhile.
+
+    Re-reads the file right before writing (SAM takes minutes per photo, the app may have saved
+    schemes since), keeps a --redo photo's room/title, and swaps the file in atomically so the
+    dev server never reads it half-written.
+    """
+    project = load_project()
+    old = next((p for p in project["photos"] if p["id"] == entry["id"]), None)
+    if old:
+        entry = {**entry, "room": old.get("room", ""), "title": old.get("title") or entry["title"]}
+        project["photos"] = [entry if p["id"] == entry["id"] else p for p in project["photos"]]
+    else:
+        project["photos"].append(entry)
+    tmp = PROJECT.with_name(f"{PROJECT.name}.tmp-{os.getpid()}")
+    tmp.write_text(json.dumps(project, indent=2))
+    os.replace(tmp, PROJECT)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--redo", nargs="*", default=[], help="photo ids to re-detect (labels for them are reset)")
@@ -219,8 +238,7 @@ def main() -> int:
             "height": img.height,
             "regions": [{**r, "surface": ""} for r in regions],
         }
-        project["photos"] = [p for p in project["photos"] if p["id"] != pid] + [entry]
-        PROJECT.write_text(json.dumps(project, indent=2))
+        save_photo(entry)
         kinds = {k: sum(r["kind"] == k for r in regions) for k in KINDS}
         print(f"    {len(regions)} surfaces: " + ", ".join(f"{v} {k}" for k, v in kinds.items() if v), flush=True)
     print("Done. Check data/previews/ and open the app: npm run dev")

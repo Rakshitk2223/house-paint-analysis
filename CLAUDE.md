@@ -47,13 +47,16 @@ data/inbox/*.jpg|heic  --npm run prep (prep/prep.py)-->  data/photos, data/label
   - SAM `facebook/sam-vit-base` (automatic masks) splits a class into separate surfaces (corners, pillar faces).
     The smallest SAM parts claim pixels first. Blobs left over that are ≥0.4% of the photo become their own region.
     Crumbs join the nearest region of the same kind, so the paintable area is fully covered.
-  - Run: `PYTORCH_ENABLE_MPS_FALLBACK=1 prep/.venv/bin/python prep/prep.py [--redo <id> ...]`
-    (`npm run prep` is **not yet** in package.json; add it).
+  - Run: `npm run prep [-- --redo <id> ...]` (= `PYTORCH_ENABLE_MPS_FALLBACK=1 prep/.venv/bin/python prep/prep.py`).
+    Rebuild the venv from `prep/requirements.txt`. Prep re-reads project.json before each write and swaps it in
+    atomically, so schemes the app saved mid-run survive.
   - `HOUSE_PAINT_DATA=/some/dir` points prep at another data folder (used for test runs).
 - **App is React 19 + Vite 8 + TS** (template scaffold; default `App.tsx`/`App.css`/`index.css`/`assets` still
   to be replaced). Local only: `npm run dev`. Photos are private, so don't deploy anywhere public.
-  A small Vite plugin in `vite.config.ts` should serve `data/` and accept writes (not built yet):
-  `GET /data/*`, `GET/PUT /api/project`, `PUT /api/labels/:id` (PNG).
+  Vite plugin `houseData()` in `vite.config.ts` (dev only, no auth): `GET /data/{photos,labels,previews}/*` read-only;
+  `GET /api/project` returns an `ETag` (sha1 of the bytes); `PUT /api/project` needs a matching `If-Match` (else 412),
+  checks the photos/schemes arrays and `palette[].hex` (`#rrggbb`, any case; else 400), writes atomically.
+  `PUT /api/labels/:id` (PNG) comes with the mask editor; not built yet.
 
 ## Data contract (prep ⇄ app)
 `data/labels/<id>.png`: same size as `data/photos/<id>.jpg`, RGB, **red channel = region id**
@@ -106,16 +109,15 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 
 ## Status (2026-12-14)
 - ✅ Repo scaffolded (Vite react-ts), fonts installed, `prep/.venv` built, models download fine (no Zscaler issue).
-- 🟡 `prep/prep.py` written, untested end to end. First test on 2 sample photos: models downloaded and
-  Mask2Former ran, then SAM failed with `post_process_for_mask_generation requires the Torchvision library`.
-  **Fix:** `prep/.venv/bin/pip install torchvision`, and add a `prep/requirements.txt`
-  (torch torchvision transformers pillow pillow-heif numpy scipy). Then rerun on the test data:
-  `HOUSE_PAINT_DATA=/private/tmp/claude-502/s/382045768126/scratchpad/testdata`. The scratchpad may be wiped;
-  if it is, get any furnished-room photo from Wikimedia Commons. Check `previews/` by eye: do walls split at corners,
-  and is the furniture left out?
-- ⏳ Next, in order: `.gitignore` (**must** ignore `data/` and `prep/.venv/` before any `git add`, since photos are
-  private and the venv is GBs), `npm run prep` script, Vite data plugin, tokens.css, recolour lib,
-  board + inspector, lightbox, mask editor, README for him.
+- ✅ `.gitignore` covers `data/`, `prep/.venv/`, `__pycache__/`. No photos in git.
+- ✅ Prep works end to end (torchvision added, deps pinned in `prep/requirements.txt`). Two Wikimedia samples are in
+  `data/`: cabin-sofa 12 regions, living-1960s 17; 56 s for both on this Mac, models included (~30 s per photo).
+  Furniture, TV, doors and pictures are left out cleanly and corners split. **Known weak spots:** SAM splits a wall
+  by painted pattern or texture (log stripes, murals), so merge those with one `surface`. ADE calls stone chimneys
+  and reflections in glass showcases "wall" (fix in the mask editor). The `swin.layernorm MISSING` load warning is harmless.
+- ✅ `npm run prep`, Vite data plugin (curl-tested: 412 stale/missing If-Match, 400 bad JSON/hex, path traversal 404),
+  prep merge-on-write (a `--redo` keeps schemes, surfaces, room, title).
+- ⏳ Next: README for him; web lane: tokens.css, recolour lib, board + inspector, lightbox, mask editor (+ `PUT /api/labels/:id`).
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
   red/white cupboards), verify Asian Paints codes, screenshot all looks, ask him to pick.
@@ -123,7 +125,7 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   keep `data/` out of it.
 
 ## Gotchas
-- SAM runs on CPU on purpose (some ops are missing on MPS). It takes about 1–3 min per photo, so first run is slow; that's normal.
+- SAM runs on CPU on purpose (some ops are missing on MPS). About 30 s per 1800px photo on this Mac; the first run also downloads models.
 - First prep run downloads ~1.5 GB of models into `~/.cache/huggingface`.
 - iPhone HEIC works through pillow-heif. EXIF rotation is applied. Photos are resized to 1800px on the long side (`MAX_SIDE`).
 - uint8 labels cap at 250 regions per photo.
