@@ -180,6 +180,10 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   so 20 photos take about 7–8 min. The first run ever also downloads ~1.5 GB of models.
 - First prep run downloads ~1.5 GB of models into `~/.cache/huggingface`.
 - Run `python3 data/design/check_walls.py data/project.json` after any surface or label change; it must print 0 blanks / 0 conflicts.
+- Netlify CLI is a devDependency pinned to 27.29.0 (`npx netlify …`, never `npx netlify-cli`). shortcut: package.json `overrides`
+  pin @netlify/serverless-functions-api to 2.31.1 (2.32.0's tarball is 404 on npm) and TypeScript 5.9.3 under netlify-cli
+  (its precinct/ts-api-utils break on our TS 7). Drop both when `npm view @netlify/serverless-functions-api dist.tarball`
+  downloads and a netlify-cli release builds `netlify build --offline` without them.
 - netlify.toml must keep `command = "npm run build:share"`: without it Netlify detects Vite, runs the plain build, and ships no photos.
 - `netlify dev` can't load edge functions behind Zscaler (its Deno ignores DENO_CERT); test the gate with vitest
   (`netlify/gate/gate.test.ts`) or run the functions under `~/Library/Preferences/netlify/deno-cli/deno` with a stub context.
