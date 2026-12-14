@@ -1,0 +1,112 @@
+/* Look picker: a non-modal panel under the top bar, so the board keeps repainting behind it.
+   Families flow in columns; each family is one row of paint-strip chips. */
+.picker {
+  position: fixed;
+  inset: calc(var(--topbar-h) + var(--space-1)) auto auto var(--space-6);
+  width: min(calc(var(--space-9) * 12), calc(100vw - 2 * var(--space-6)));
+  max-height: calc(100dvh - var(--topbar-h) - var(--space-6));
+  margin: 0;
+  padding: 0;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--elev-3);
+  overflow: hidden;
+}
+.picker:popover-open {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.picker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--hairline) solid var(--border);
+}
+.picker-title {
+  font-family: var(--font-shade);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-normal);
+  line-height: var(--leading-tight);
+}
+.picker-filter { display: flex; gap: var(--space-1); }
+.picker-filter .btn { white-space: nowrap; }
+.picker-count { font-variant-numeric: tabular-nums; opacity: 0.8; }
+.picker-close { margin-left: auto; }
+
+.picker-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-9) * 3), 1fr));
+  align-content: start;
+  gap: var(--space-5) var(--space-6);
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.picker-empty {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+}
+
+.picker-family { display: grid; gap: var(--space-2); align-content: start; }
+.picker-family-name {
+  font-family: var(--font-shade);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-normal);
+  line-height: var(--leading-tight);
+}
+.picker-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.pick {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: var(--hairline) solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+  transition: background var(--motion-fast) var(--ease);
+}
+.pick:hover { background: var(--surface-2); }
+.pick[aria-checked='true'] {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  box-shadow: inset 0 calc(-1 * var(--rule)) 0 var(--accent);
+}
+.pick-strip {
+  display: flex;
+  height: var(--space-6);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.pick-strip > span { flex: 1; }
+.pick-name {
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Phones: a bottom sheet over the board. */
+@media (max-width: 900px) {
+  .picker {
+    inset: auto 0 0;
+    width: auto;
+    max-height: 80dvh;
+    border-width: var(--hairline) 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .picker-head { padding-inline: var(--space-4); }
+  .picker-title { display: none; }   /* the sheet sits under the look bar that opened it */
+  .picker-filter { flex: 1; }
+  .picker-body { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+}

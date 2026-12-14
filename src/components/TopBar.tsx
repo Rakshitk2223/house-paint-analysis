@@ -1,23 +1,27 @@
-import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { OTHER_FAMILY, familyOf, stepLook, stripOf, type ToneFilter } from '../lib/looks'
 import type { Scheme } from '../lib/types'
 import type { SaveState } from '../state/useProject'
+import { LookPicker, PICKER_ID } from './LookPicker'
 import './TopBar.css'
 
 interface Props {
   schemes: Scheme[]
   lookId: string | null
   onLook: (id: string | null) => void
+  filter: ToneFilter
+  onFilter: (f: ToneFilter) => void
   holding: boolean
   onHold: (on: boolean) => void
   save: SaveState
   onRetry: () => void
 }
 
-export function TopBar({ schemes, lookId, onLook, holding, onHold, save, onRetry }: Props) {
+export function TopBar({ schemes, lookId, onLook, filter, onFilter, holding, onHold, save, onRetry }: Props) {
   return (
     <header className="topbar">
       <h1 className="topbar-name">House paint</h1>
-      <LookSwitcher schemes={schemes} lookId={lookId} onLook={onLook} />
+      <LookBar schemes={schemes} lookId={lookId} onLook={onLook} filter={filter} onFilter={onFilter} />
       <div className="topbar-end">
         <BeforeButton holding={holding} onHold={onHold} disabled={lookId === null} />
         <SaveStatus save={save} onRetry={onRetry} />
@@ -26,46 +30,74 @@ export function TopBar({ schemes, lookId, onLook, holding, onHold, save, onRetry
   )
 }
 
-function LookSwitcher({ schemes, lookId, onLook }: Pick<Props, 'schemes' | 'lookId' | 'onLook'>) {
-  const looks: { id: string | null; name: string; hexes: string[] }[] = [
-    { id: null, name: 'Original', hexes: [] },
-    ...schemes.map((s) => ({ id: s.id, name: s.name, hexes: s.palette.map((c) => c.hex) })),
-  ]
-  const refs = useRef<(HTMLButtonElement | null)[]>([])
-  const current = Math.max(0, looks.findIndex((l) => l.id === lookId))
+function LookBar({ schemes, lookId, onLook, filter, onFilter }: Pick<Props, 'schemes' | 'lookId' | 'onLook' | 'filter' | 'onFilter'>) {
+  const popRef = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  const scheme = schemes.find((s) => s.id === lookId) ?? null
+  const hasLooks = schemes.length > 0
+  const step = useCallback((by: number) => onLook(stepLook(schemes, filter, lookId, by)), [schemes, filter, lookId, onLook])
 
-  // Radio-group keyboard pattern: arrows move and select.
-  const onKey = (ev: KeyboardEvent) => {
-    const step = ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? -1 : 0
-    if (!step) return
-    ev.preventDefault()
-    const next = (current + step + looks.length) % looks.length
-    onLook(looks[next].id)
-    refs.current[next]?.focus()
-  }
+  // [ and ] flip through the looks from anywhere, unless a field (or the fix brush) claimed the key first.
+  useEffect(() => {
+    const typing = (t: EventTarget | null) => t instanceof HTMLElement && t.closest('input, textarea, select, [contenteditable]')
+    const key = (e: globalThis.KeyboardEvent) => {
+      if ((e.key !== '[' && e.key !== ']') || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return
+      e.preventDefault()
+      step(e.key === ']' ? 1 : -1)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [step])
+
+  // The popover opens and closes itself (button, Escape, click outside); mirror that for aria-expanded,
+  // and put focus on the current look so the arrows flip from there.
+  useEffect(() => {
+    const pop = popRef.current
+    if (!pop) return
+    const toggle = (e: Event) => {
+      const isOpen = (e as ToggleEvent).newState === 'open'
+      setOpen(isOpen)
+      if (isOpen) pop.querySelector<HTMLElement>('.pick[tabindex="0"]')?.focus()
+    }
+    pop.addEventListener('toggle', toggle)
+    return () => pop.removeEventListener('toggle', toggle)
+  }, [hasLooks])   // the picker only mounts once looks exist
+
+  if (!hasLooks) return <span className="looks-empty">No looks written yet</span>
 
   return (
-    <div className="looks" role="radiogroup" aria-label="Look" onKeyDown={onKey}>
-      {looks.map((l, i) => (
-        <button
-          key={l.id ?? 'original'}
-          ref={(el) => { refs.current[i] = el }}
-          type="button"
-          role="radio"
-          aria-checked={i === current}
-          tabIndex={i === current ? 0 : -1}
-          className="look"
-          onClick={() => onLook(l.id)}
-        >
-          <span className="look-name">{l.name}</span>
-          {l.hexes.length > 0 && (
-            <span className="look-strip" aria-hidden="true">
-              {l.hexes.slice(0, 6).map((hex, j) => <span key={j} style={{ background: hex }} />)}
-            </span>
-          )}
+    <div className="lookbar">
+      <button type="button" className="look look-original" aria-pressed={lookId === null} onClick={() => onLook(null)}>
+        <span className="look-name">Original</span>
+      </button>
+      <button
+        type="button"
+        className="look look-current"
+        popoverTarget={PICKER_ID}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-pressed={scheme !== null}
+      >
+        <span className="look-text">
+          {scheme && familyOf(scheme) !== OTHER_FAMILY && <span className="look-family">{familyOf(scheme)}</span>}
+          <span className="look-name">{scheme ? scheme.name : 'Choose a look'}</span>
+        </span>
+        <span className="look-all">{schemes.length} looks</span>
+        {scheme && (
+          <span className="look-strip" aria-hidden="true">
+            {stripOf(scheme).map((hex) => <span key={hex} style={{ background: hex }} />)}
+          </span>
+        )}
+      </button>
+      <div className="look-steps">
+        <button type="button" className="btn look-step" aria-label="Previous look" title="Previous look ( [ )" onClick={() => step(-1)}>
+          <span aria-hidden="true">‹</span>
         </button>
-      ))}
-      {schemes.length === 0 && <span className="looks-empty">No looks written yet</span>}
+        <button type="button" className="btn look-step" aria-label="Next look" title="Next look ( ] )" onClick={() => step(1)}>
+          <span aria-hidden="true">›</span>
+        </button>
+      </div>
+      <LookPicker schemes={schemes} lookId={lookId} onLook={onLook} filter={filter} onFilter={onFilter} popRef={popRef} />
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { Board } from './components/Board'
 import { Inspector } from './components/Inspector'
 import { Lightbox } from './components/Lightbox'
 import { TopBar } from './components/TopBar'
+import type { ToneFilter } from './lib/looks'
 import { groupByRoom } from './lib/rooms'
 import { useLocalState } from './state/useLocalState'
 import { useProject } from './state/useProject'
@@ -11,6 +12,7 @@ import './App.css'
 export default function App() {
   const { load, save, edit, retry, reload } = useProject()
   const [lookId, setLookId] = useLocalState<string | null>('look', null)
+  const [filter, setFilter] = useLocalState<ToneFilter>('tone', 'all')
   const [holding, setHolding] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
 
@@ -28,6 +30,8 @@ export default function App() {
         schemes={project?.schemes ?? []}
         lookId={scheme ? scheme.id : null}
         onLook={setLookId}
+        filter={filter}
+        onFilter={setFilter}
         holding={holding}
         onHold={setHolding}
         save={save}
