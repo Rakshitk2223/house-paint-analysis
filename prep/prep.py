@@ -16,6 +16,7 @@ Paintable = wall/ceiling/pillar pixels; furniture, TVs, pictures, doors are neve
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -202,15 +203,39 @@ def save_photo(entry: dict) -> None:
     os.replace(tmp, PROJECT)
 
 
+def label_sha(path: Path) -> str:
+    return hashlib.sha1(path.read_bytes()).hexdigest()
+
+
+def edited_labels(project: dict, ids: list[str]) -> list[str]:
+    """--redo ids whose label PNG changed since prep wrote it (mask-editor work a redo would wipe).
+
+    A photo prepped before labelSha existed counts as edited: there's no way to tell, so it needs --force.
+    """
+    entries = {p["id"]: p for p in project["photos"]}
+    out = []
+    for pid in ids:
+        path = LABELS / f"{pid}.png"
+        if pid in entries and path.exists() and entries[pid].get("labelSha") != label_sha(path):
+            out.append(pid)
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--redo", nargs="*", default=[], help="photo ids to re-detect (labels for them are reset)")
+    ap.add_argument("--force", action="store_true", help="let --redo overwrite labels edited in the app")
     args = ap.parse_args()
 
     for d in (INBOX, PHOTOS, LABELS, PREVIEWS):
         d.mkdir(parents=True, exist_ok=True)
     project = load_project()
     known = {p["id"] for p in project["photos"]}
+    edited = [] if args.force else edited_labels(project, args.redo)
+    if edited:
+        print(f"Refusing --redo for {', '.join(edited)}: the labels were edited after prep (or predate this check),\n"
+              "and a redo would throw that work away. Add --force to redo anyway.")
+        return 1
 
     todo: list[tuple[str, Path]] = []
     for f in sorted(INBOX.iterdir()):
@@ -238,6 +263,7 @@ def main() -> int:
             "width": img.width,
             "height": img.height,
             "regions": [{**r, "surface": ""} for r in regions],
+            "labelSha": label_sha(LABELS / f"{pid}.png"),  # lets the next --redo spot hand edits
         }
         save_photo(entry)
         kinds = {k: sum(r["kind"] == k for r in regions) for k in KINDS}

@@ -89,6 +89,7 @@ The app feathers only the outer edge (paintable vs not) with a 1–2px blur in J
 - `surface` ties regions in different photos to the same physical wall (hall view + corridor view).
   That's what keeps a wall the same colour across photos. Empty means the region is its own surface (`<photoId>#<regionId>`).
 - Prep never overwrites an existing photo entry unless `--redo <id>` is passed (that resets its labels and surfaces).
+- `photos[].labelSha`: sha1 of the label PNG as prep wrote it. Prep sets it; nothing else should.
 
 ## Recolour (`src/lib/recolour.ts`)
 Per photo, precompute once: linear-light luminance `Y`, the region id per pixel, the feathered alpha,
@@ -143,6 +144,9 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   keep `data/` out of it.
 
 ## Gotchas
+- `--redo` refuses a photo whose label PNG no longer matches its `labelSha` (hand-edited in the mask editor, or prepped
+  before the check existed: all 8 current photos), because a redo throws the edits away. `--force` overrides.
+  Originals of hand-split labels are kept in `data/backup-labels/`.
 - SAM runs on CPU on purpose (some ops are missing on MPS). About 20 s per photo plus ~10 s model load per run on this Mac,
   so 20 photos take about 7–8 min. The first run ever also downloads ~1.5 GB of models.
 - First prep run downloads ~1.5 GB of models into `~/.cache/huggingface`.

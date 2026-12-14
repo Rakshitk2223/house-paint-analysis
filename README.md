@@ -22,6 +22,7 @@ Local only. Your photos stay in `data/`, which git ignores.
 5. Buy sample pots of the 2–3 finalists and paint a patch on the real wall before deciding.
 
 Re-detect one photo (its surface labels reset): `npm run prep -- --redo <photo-id>`
+(it refuses if you fixed that photo's surfaces in the app; add `--force` to throw those fixes away)
 
 ## First-time setup
 
