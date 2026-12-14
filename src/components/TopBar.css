@@ -1,0 +1,121 @@
+.topbar {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: var(--topbar-h);
+  padding: var(--space-2) var(--space-6);
+  background: var(--surface);
+  border-bottom: var(--hairline) solid var(--border);
+}
+
+.topbar-name {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-left: auto;
+}
+
+/* Look switcher: each look is named in the shade face and shows its own paint strip. */
+.looks {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.look {
+  display: grid;
+  align-content: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: var(--hairline) solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+  white-space: nowrap;
+  transition: background var(--motion-fast) var(--ease);
+}
+.look:hover { background: var(--surface-2); }
+.look[aria-checked='true'] {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  box-shadow: inset 0 calc(-1 * var(--rule)) 0 var(--accent);
+}
+
+.look-name {
+  font-family: var(--font-shade);
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+}
+
+.look-strip {
+  display: flex;
+  height: var(--space-1);
+}
+.look-strip > span { flex: 1; min-width: var(--space-3); }
+
+.looks-empty {
+  align-self: center;
+  padding-inline: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* Holding is a press-and-hold gesture; stop the long-press text selection on touch. */
+.before { user-select: none; -webkit-touch-callout: none; touch-action: none; }
+
+.save {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Errors carry no hue in this theme: they invert to ink so they still stop the eye. */
+.save-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 40ch;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  white-space: normal;
+}
+.save-label { font-weight: var(--weight-bold); white-space: nowrap; }
+.save-detail {
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-4);
+  }
+  .looks {
+    order: 3;
+    flex-basis: 100%;
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-3);
+  }
+  .save-error { max-width: none; flex-basis: 100%; }
+  .topbar-end { flex-wrap: wrap; justify-content: flex-end; }
+}

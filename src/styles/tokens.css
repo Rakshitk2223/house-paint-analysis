@@ -1,0 +1,54 @@
+/* Structure — copied unchanged from ~/.claude/skills/design-system/themes/_structure.css. */
+:root {
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
+
+  --text-xs: 12px; --text-sm: 14px; --text-base: 16px; --text-lg: 20px;
+  --text-xl: 24px; --text-2xl: 32px; --text-3xl: 48px; --text-4xl: 64px;
+  --weight-normal: 400; --weight-medium: 600; --weight-bold: 900;
+  --leading-tight: 1.15; --leading-normal: 1.55;
+
+  --radius-sm: 2px; --radius-md: 6px; --radius-lg: 12px; --radius-full: 999px;
+
+  --elev-1: 0 1px 2px rgb(0 0 0 / .08);
+  --elev-2: 0 4px 12px rgb(0 0 0 / .12);
+  --elev-3: 0 12px 32px rgb(0 0 0 / .18);
+
+  --motion-fast: 120ms; --motion-base: 200ms; --motion-slow: 400ms;
+  --ease: cubic-bezier(.2, 0, 0, 1);
+
+  --measure: 68ch;  /* max line length for readable text */
+}
+
+/* Theme: "viewing booth".
+   Every chrome colour is a pure neutral grey (R = G = B), so the only hue on screen is paint.
+   The ground is a mid grey, like the surround of a colour-viewing booth: white makes a wall look
+   dingy, black makes it glow. No dark mode on purpose: the grey IS the instrument.
+   Status roles are grey too; state is carried by words, weight and inversion, never by hue. */
+:root {
+  color-scheme: light;
+
+  --bg: #9e9e9e;            /* the booth surround (≈ Munsell N6.5) */
+  --surface: #ababab;       /* inspector, top bar */
+  --surface-2: #b8b8b8;     /* inputs, chips, hover */
+  --border: #7d7d7d;
+  --border-strong: #3a3a3a;
+  --text: #0a0a0a;          /* 7.4:1 on --bg */
+  --text-muted: #262626;    /* 5.7:1 on --bg */
+  --accent: #0a0a0a;        /* ink */
+  --accent-contrast: #d4d4d4;
+  --success: #0a0a0a;
+  --warning: #0a0a0a;
+  --danger: #0a0a0a;
+  --focus: #000000;
+  --scrim: rgb(0 0 0 / .72);
+
+  --font-ui: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-shade: 'Newsreader Variable', Georgia, serif;   /* shade + look names: the fan-deck voice */
+
+  --hairline: 1px;
+  --rule: 2px;
+  --swatch-lg: var(--space-8);
+  --inspector-w: 360px;
+  --topbar-h: var(--space-8);
+}

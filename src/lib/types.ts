@@ -1,0 +1,48 @@
+// The data contract with prep + the Vite data plugin. Source of truth: CLAUDE.md "Data contract".
+
+export type RegionKind = 'wall' | 'ceiling' | 'pillar' | 'cabinet'
+
+export interface Region {
+  id: number          // = red channel value in data/labels/<photo>.png
+  kind: RegionKind
+  area: number        // fraction of the photo
+  surface: string     // surface id; "" = this region is its own surface
+}
+
+export interface Photo {
+  id: string
+  title: string
+  room: string
+  width: number
+  height: number
+  regions: Region[]
+}
+
+export interface Surface {
+  id: string
+  name: string
+  room: string
+}
+
+export interface PaletteColour {
+  key: string
+  name: string
+  code: string | null   // a verified brand shade code, or null (never invented)
+  hex: string
+}
+
+export interface Scheme {
+  id: string
+  name: string
+  mood: string
+  palette: PaletteColour[]
+  defaults: Partial<Record<RegionKind, string | null>>   // kind -> palette key; null = leave as-is
+  assign: Record<string, string | null>                  // surface id -> palette key; overrides defaults
+  notes: string
+}
+
+export interface Project {
+  photos: Photo[]
+  surfaces?: Surface[]
+  schemes: Scheme[]
+}
