@@ -9,8 +9,8 @@
   border: 0;
   background: var(--bg);
   color: var(--text);
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
 }
 .lightbox:not([open]) { display: none; }
 .lightbox::backdrop { background: var(--scrim); }
@@ -43,13 +43,18 @@
   color: var(--text-muted);
 }
 
-/* Fit the photo to whichever runs out first, width or height. --ar = width / height. */
+/* The photo fits whichever runs out first, width or height, of the space under the bars. --ar = width / height. */
+.lightbox-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5) var(--space-6);
+  container-type: size;
+}
 .lightbox-stage {
   position: relative;
-  align-self: center;
-  justify-self: center;
-  inline-size: min(calc(100vw - 2 * var(--space-6)), calc((100dvh - var(--topbar-h) - 2 * var(--space-5)) * var(--ar)));
-  margin-block: var(--space-5);
+  inline-size: min(100cqw, 100cqh * var(--ar));
 }
 
 .lightbox-tag {
@@ -107,6 +112,48 @@
   outline-offset: var(--rule);
 }
 
+/* Fix mode: a tool row under the bar. Pressed tools invert to ink like every toggle here. */
+.fix-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-6);
+  background: var(--surface-2);
+  border-bottom: var(--hairline) solid var(--border);
+}
+.fix-group { display: flex; gap: var(--space-1); }
+.fix-size { min-width: var(--space-7); justify-content: center; }
+.fix-hint {
+  flex: 1 1 24ch;
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.fix-save { display: flex; align-items: center; gap: var(--space-3); margin-left: auto; }
+.fix-status { font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
+.fix-status-error {
+  max-width: 48ch;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  white-space: normal;
+}
+
+/* Asked before leaving a photo with unsaved fixes. Ink, so it stops the eye without a hue. */
+.lightbox-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-6);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+.lightbox-confirm p { margin-right: auto; font-weight: var(--weight-medium); }
+.lightbox-confirm .btn { border-color: var(--accent-contrast); }
+
 @media (max-width: 900px) {
   .lightbox-bar {
     flex-wrap: wrap;
@@ -114,7 +161,8 @@
     padding: var(--space-2) var(--space-4);
   }
   .lightbox-nav { order: 3; flex-basis: 100%; justify-content: space-between; }
-  .lightbox-stage {
-    inline-size: min(calc(100vw - 2 * var(--space-4)), calc((100dvh - var(--space-9) - var(--space-8)) * var(--ar)));
-  }
+  .fix-bar, .lightbox-confirm { padding-inline: var(--space-4); }
+  .fix-hint { order: 5; flex-basis: 100%; }
+  .fix-save { flex-basis: 100%; justify-content: space-between; }
+  .lightbox-main { padding: var(--space-3) var(--space-4); }
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { photoUrl } from '../lib/api'
-import { getPrepared } from '../lib/pixels'
+import { getPrepared, useLabelVersion } from '../lib/pixels'
 import { regionColours, render, type Prepared } from '../lib/recolour'
 import type { Photo, Scheme } from '../lib/types'
 import './PaintedPhoto.css'
@@ -24,7 +24,8 @@ export function PaintedPhoto({ photo, scheme, maxSide, showOriginal = false, eag
   const [near, setNear] = useState(eager)
   const [prep, setPrep] = useState<{ key: string; data: Prepared } | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
-  const prepKey = `${photo.id}@${maxSide}`
+  const version = useLabelVersion(photo.id)
+  const prepKey = `${photo.id}@${maxSide}#${version}`
 
   // Prepare only once the photo is close to the screen.
   useEffect(() => {
@@ -39,12 +40,12 @@ export function PaintedPhoto({ photo, scheme, maxSide, showOriginal = false, eag
   useEffect(() => {
     if (!near) return
     let live = true
-    getPrepared(photo, maxSide).then(
+    getPrepared(photo, maxSide, version).then(
       (data) => { if (live) { setPrep({ key: prepKey, data }); setFailed(null) } },
       (err: Error) => { if (live) setFailed(err.message) },
     )
     return () => { live = false }
-  }, [near, photo, maxSide, prepKey])
+  }, [near, photo, maxSide, version, prepKey])
 
   const colours = useMemo(() => regionColours(scheme, photo), [scheme, photo])
   const painted = scheme !== null && colours.some(Boolean)

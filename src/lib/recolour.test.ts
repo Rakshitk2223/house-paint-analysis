@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { normaliseHex } from './colour'
-import { prepare, regionColours, render, SHADING } from './recolour'
+import { paintPixel, prepare, regionColours, render, SHADING } from './recolour'
 import { onScheme, setAssign, setCustom, sourceFor, surfaceRows } from './surfaces'
 import type { Photo, Project, Scheme } from './types'
 
@@ -125,6 +125,19 @@ describe('render', () => {
     const full = prepare(px, lb, W, 10, { gamma: 1, min: 0, max: Infinity })
     const i = 8 * W + 2
     expect(full.shade[i]).toBeCloseTo(full.y[i] / full.median[1], 5)
+  })
+})
+
+describe('paintPixel (brush preview)', () => {
+  it('matches render for a fully covered pixel of the same region', () => {
+    const { W, H, prep } = ramp()
+    const colours = new Array(256).fill(null); colours[1] = '#2f6f6a'
+    const full = rgba(W * H); render(prep, colours, full)
+    const one = rgba(W * H)
+    for (const i of [2 * W + 2, 5 * W + 2, 8 * W + 3]) {     // inside the mask, away from the feathered rim and photo edge
+      paintPixel(prep, i, 1, '#2f6f6a', one)
+      expect(Array.from(one.subarray(i * 4, i * 4 + 4))).toEqual(Array.from(full.subarray(i * 4, i * 4 + 4)))
+    }
   })
 })
 

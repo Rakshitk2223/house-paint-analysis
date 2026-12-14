@@ -1,0 +1,20 @@
+/* Drawing surface: no scrolling or zooming gestures while brushing, and the brush ring is the cursor. */
+.fix-stage {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: none;
+}
+.fix-stage > img { pointer-events: none; }
+
+/* A two-tone ring reads on light walls and dark furniture alike. */
+.fix-cursor {
+  position: absolute;
+  translate: -50% -50%;
+  border: var(--hairline) solid var(--accent);
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 var(--hairline) var(--accent-contrast), inset 0 0 0 var(--hairline) var(--accent-contrast);
+  pointer-events: none;
+}
+.fix-stage[data-tool='keep'] .fix-cursor { border-style: dashed; }

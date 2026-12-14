@@ -127,6 +127,37 @@ function feather(labels: Uint8Array, w: number, h: number) {
 /** Colour per region id ("#rrggbb" or null = leave as photographed). Index 0 is never painted. */
 export type RegionColours = (string | null)[]
 
+const rgb = new Float64Array(3)
+
+/** The swatch (linear r, g, b and luminance l) under light s, written to `rgb`. */
+function shadedPaint(s: number, r0: number, g0: number, b0: number, l0: number) {
+  let r = s * r0, g = s * g0, b = s * b0
+  // Brighter than the screen can show: roll off toward white like a camera's highlights,
+  // keeping the intended brightness. Clipping each channel alone turns a deep teal cyan.
+  const top = r > g ? (r > b ? r : b) : (g > b ? g : b)
+  if (top > 1) {
+    r /= top; g /= top; b /= top
+    const want = Math.min(1, s * l0)   // luminance the paint should have here
+    const have = (s * l0) / top          // luminance after scaling down (always < want)
+    const w = have < 1 ? (want - have) / (1 - have) : 0
+    r += w * (1 - r); g += w * (1 - g); b += w * (1 - b)
+  }
+  rgb[0] = r; rgb[1] = g; rgb[2] = b
+}
+
+/**
+ * The fix brush's live preview: pixel i painted as region `id` in `hex` at full coverage, written
+ * to `out` (RGBA). Uses the region's median from before the stroke; the repaint after the stroke is exact.
+ */
+export function paintPixel(prep: Prepared, i: number, id: number, hex: string, out: Uint8ClampedArray, shading: Shading = SHADING) {
+  const [r0, g0, b0] = hexToLinear(hex)
+  const m = prep.median[id]
+  const raw = m ? (prep.y[i] / m) ** shading.gamma : 1
+  shadedPaint(raw < shading.min ? shading.min : raw > shading.max ? shading.max : raw, r0, g0, b0, luminance(r0, g0, b0))
+  const p = i * 4
+  out[p] = encode(rgb[0]); out[p + 1] = encode(rgb[1]); out[p + 2] = encode(rgb[2]); out[p + 3] = 255
+}
+
 /** Paint `prep` with `colours` into `out` (RGBA, same size). ~one pass over the pixels. */
 export function render(prep: Prepared, colours: RegionColours, out: Uint8ClampedArray) {
   // Per region: the swatch in linear light; per pixel it is scaled by the precomputed shade.
@@ -151,18 +182,8 @@ export function render(prep: Prepared, colours: RegionColours, out: Uint8Clamped
       out[p] = orig[p]; out[p + 1] = orig[p + 1]; out[p + 2] = orig[p + 2]; out[p + 3] = 255
       continue
     }
-    const s = shade[i]
-    let r = s * kr[id], g = s * kg[id], b = s * kb[id]
-    // Brighter than the screen can show: roll off toward white like a camera's highlights,
-    // keeping the intended brightness. Clipping each channel alone turns a deep teal cyan.
-    const top = r > g ? (r > b ? r : b) : (g > b ? g : b)
-    if (top > 1) {
-      r /= top; g /= top; b /= top
-      const want = Math.min(1, s * kl[id])   // luminance the paint should have here
-      const have = (s * kl[id]) / top          // luminance after scaling down (always < want)
-      const w = have < 1 ? (want - have) / (1 - have) : 0
-      r += w * (1 - r); g += w * (1 - g); b += w * (1 - b)
-    }
+    shadedPaint(shade[i], kr[id], kg[id], kb[id], kl[id])
+    let r = rgb[0], g = rgb[1], b = rgb[2]
     const a = alpha[i]
     if (a < 255) {
       const t = a / 255
