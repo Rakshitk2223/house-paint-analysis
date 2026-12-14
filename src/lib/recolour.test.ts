@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { normaliseHex } from './colour'
-import { prepare, regionColours, render } from './recolour'
+import { prepare, regionColours, render, SHADING } from './recolour'
 import { onScheme, setAssign, setCustom, sourceFor, surfaceRows } from './surfaces'
 import type { Photo, Project, Scheme } from './types'
 
@@ -74,7 +74,8 @@ describe('render', () => {
     expect([...out.slice(p, p + 3)]).toEqual([...px.slice(p, p + 3)])
   })
 
-  it('rolls a blown highlight toward white instead of a saturated hue', () => {
+  it('keeps a blown highlight in the paint colour (shading is clamped, not white-out)', () => {
+    // one very bright pixel among dark ones, painted deep teal
     const n = 16, ph = rgba(n), lb = rgba(n)
     for (let i = 0; i < n; i++) {
       const v = i === 5 ? 255 : 40
@@ -84,10 +85,46 @@ describe('render', () => {
     const o = rgba(n)
     const colours = new Array(256).fill(null)
     colours[1] = '#2f5d62'
+    const prep = prepare(ph, lb, 4, 4)
+    expect(prep.shade[5]).toBeCloseTo(SHADING.max, 5)
+    render(prep, colours, o)
+    const [r, g, b] = o.slice(20, 23)
+    expect(r).toBeLessThan(g)            // still teal: red lowest
+    expect(g).toBeLessThan(140)          // not washed toward white
+    expect(b).toBeGreaterThan(0x62)      // a bit lighter than the swatch
+  })
+
+  it('never darkens a shadow below the clamp', () => {
+    const n = 16, ph = rgba(n), lb = rgba(n)
+    for (let i = 0; i < n; i++) {
+      const v = i === 0 ? 2 : 200
+      ph.set([v, v, v, 255], i * 4)
+      lb.set([1, 0, 0, 255], i * 4)
+    }
+    expect(prepare(ph, lb, 4, 4).shade[0]).toBeCloseTo(SHADING.min, 5)
+  })
+
+  it('rolls a very light paint toward white once it passes 1', () => {
+    const n = 16, ph = rgba(n), lb = rgba(n)
+    for (let i = 0; i < n; i++) {
+      const v = i === 5 ? 255 : 120
+      ph.set([v, v, v, 255], i * 4)
+      lb.set([1, 0, 0, 255], i * 4)
+    }
+    const o = rgba(n)
+    const colours = new Array(256).fill(null)
+    colours[1] = '#fff4e0'
     render(prepare(ph, lb, 4, 4), colours, o)
     const [r, g, b] = o.slice(20, 23)
-    expect(r).toBeLessThanOrEqual(g)
-    expect(Math.max(r, g, b) - Math.min(r, g, b)).toBeLessThan(40)
+    expect(r).toBe(255)
+    expect(g).toBeGreaterThanOrEqual(b)  // warm cast kept, no channel flips
+  })
+
+  it('gamma 1 reproduces the full-ratio spec', () => {
+    const { W, px, lb } = ramp()
+    const full = prepare(px, lb, W, 10, { gamma: 1, min: 0, max: Infinity })
+    const i = 8 * W + 2
+    expect(full.shade[i]).toBeCloseTo(full.y[i] / full.median[1], 5)
   })
 })
 

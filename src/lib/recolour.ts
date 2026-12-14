@@ -1,9 +1,11 @@
 // Deterministic, mask-based recolour (CLAUDE.md "Recolour" spec). Pure maths, no DOM.
 //
-// Per photo, once:  linear luminance Y, region id per pixel, feathered alpha, median Y per region.
-// Per look:         out_lin = target_lin * (Y / medianY[region]), clamped, blended by alpha, back to sRGB.
-// The photo's own shading and light fall-off survive, and a pixel at the region's median
-// brightness shows the exact swatch colour.
+// Per photo, once:  linear luminance Y, region id per pixel, feathered alpha, median Y per region,
+//                   and a compressed shade per pixel: s = clamp((Y / medianY)^gamma, min, max).
+// Per look:         out_lin = target_lin * s, rolled off toward white above 1, blended by alpha, to sRGB.
+// A pixel at the region's median brightness shows the exact swatch colour. The full ratio
+// (gamma 1, the first spec) let phone-HDR light swing a wall from white to grey, so the paint
+// read as washed out; compressing it keeps the paint dominant and the light a gentle modulation.
 
 import { DECODE, encode, hexToLinear, luminance } from './colour'
 import type { Photo, Region, Scheme } from './types'
@@ -15,6 +17,7 @@ export interface Prepared {
   height: number
   orig: Uint8ClampedArray   // RGBA, the photo as taken
   y: Float32Array           // linear luminance per pixel
+  shade: Float32Array       // compressed light per pixel: paint_lin = target_lin * shade
   region: Uint8Array        // region id per pixel; feathered rim pixels borrow a neighbour's id
   alpha: Uint8Array         // 0..255 paint coverage (feathered on the paintable/not edge only)
   median: Float32Array      // median Y per region id
@@ -22,11 +25,21 @@ export interface Prepared {
 
 const BINS = 1024
 
+/** How much of the photo's light survives on the paint. */
+export interface Shading {
+  gamma: number   // 1 = full photo contrast, 0 = flat swatch
+  min: number     // darkest a shadow may take the paint (x swatch)
+  max: number     // brightest a highlight may take the paint (x swatch)
+}
+export const SHADING: Shading = { gamma: 0.5, min: 0.6, max: 1.15 }
+
 /**
  * @param photo  RGBA bytes of the photo
  * @param labels RGBA bytes of data/labels/<id>.png at the same size (red channel = region id)
  */
-export function prepare(photo: Uint8ClampedArray, labels: Uint8ClampedArray, width: number, height: number): Prepared {
+export function prepare(
+  photo: Uint8ClampedArray, labels: Uint8ClampedArray, width: number, height: number, shading: Shading = SHADING,
+): Prepared {
   const n = width * height
   if (photo.length !== n * 4 || labels.length !== n * 4) {
     throw new Error(`photo and label sizes differ from ${width}×${height}`)
@@ -60,7 +73,16 @@ export function prepare(photo: Uint8ClampedArray, labels: Uint8ClampedArray, wid
     median[id] = Math.max((b + 0.5) / BINS, 1e-4)
   }
 
-  return { width, height, orig: photo, y, median, ...feather(region, width, height) }
+  const feathered = feather(region, width, height)
+  const shade = new Float32Array(n)
+  const { gamma, min, max } = shading
+  for (let i = 0; i < n; i++) {
+    const id = feathered.region[i]
+    if (!id || !median[id]) continue
+    const s = (y[i] / median[id]) ** gamma
+    shade[i] = s < min ? min : s > max ? max : s
+  }
+  return { width, height, orig: photo, y, shade, median, ...feathered }
 }
 
 /**
@@ -107,22 +129,21 @@ export type RegionColours = (string | null)[]
 
 /** Paint `prep` with `colours` into `out` (RGBA, same size). ~one pass over the pixels. */
 export function render(prep: Prepared, colours: RegionColours, out: Uint8ClampedArray) {
-  // Per region: target_lin / median, so the per-pixel work is one multiply per channel.
+  // Per region: the swatch in linear light; per pixel it is scaled by the precomputed shade.
   const kr = new Float32Array(MAX_REGIONS)
   const kg = new Float32Array(MAX_REGIONS)
   const kb = new Float32Array(MAX_REGIONS)
-  const kl = new Float32Array(MAX_REGIONS)   // target luminance / median
+  const kl = new Float32Array(MAX_REGIONS)   // swatch luminance
   const paint = new Uint8Array(MAX_REGIONS)
   for (let id = 1; id < MAX_REGIONS; id++) {
     const hex = colours[id]
     if (!hex || !prep.median[id]) continue
     const [r, g, b] = hexToLinear(hex)
-    const m = prep.median[id]
-    kr[id] = r / m; kg[id] = g / m; kb[id] = b / m; kl[id] = luminance(r, g, b) / m
+    kr[id] = r; kg[id] = g; kb[id] = b; kl[id] = luminance(r, g, b)
     paint[id] = 1
   }
 
-  const { orig, y, region, alpha } = prep
+  const { orig, shade, region, alpha } = prep
   const n = prep.width * prep.height
   for (let i = 0, p = 0; i < n; i++, p += 4) {
     const id = region[i]
@@ -130,15 +151,15 @@ export function render(prep: Prepared, colours: RegionColours, out: Uint8Clamped
       out[p] = orig[p]; out[p + 1] = orig[p + 1]; out[p + 2] = orig[p + 2]; out[p + 3] = 255
       continue
     }
-    const lum = y[i]
-    let r = lum * kr[id], g = lum * kg[id], b = lum * kb[id]
+    const s = shade[i]
+    let r = s * kr[id], g = s * kg[id], b = s * kb[id]
     // Brighter than the screen can show: roll off toward white like a camera's highlights,
     // keeping the intended brightness. Clipping each channel alone turns a deep teal cyan.
     const top = r > g ? (r > b ? r : b) : (g > b ? g : b)
     if (top > 1) {
       r /= top; g /= top; b /= top
-      const want = Math.min(1, lum * kl[id])   // luminance the paint should have here
-      const have = (lum * kl[id]) / top          // luminance after scaling down (always < want)
+      const want = Math.min(1, s * kl[id])   // luminance the paint should have here
+      const have = (s * kl[id]) / top          // luminance after scaling down (always < want)
       const w = have < 1 ? (want - have) / (1 - have) : 0
       r += w * (1 - r); g += w * (1 - g); b += w * (1 - b)
     }

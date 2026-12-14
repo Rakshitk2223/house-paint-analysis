@@ -58,8 +58,15 @@ export function PaintedPhoto({ photo, scheme, maxSide, showOriginal = false, eag
     const ctx = el.getContext('2d')
     if (!ctx) return
     const img = ctx.createImageData(ready.width, ready.height)
-    render(ready, colours, img.data)
-    ctx.putImageData(img, 0, 0)
+    try {
+      render(ready, colours, img.data)
+      ctx.putImageData(img, 0, 0)
+    } catch (err) {
+      // One photo failing to paint must not take the whole board down with it.
+      // A paint failure is only known after painting, so it can't be derived during render.
+      // oxlint-disable-next-line react/set-state-in-effect
+      setFailed((err as Error).message)
+    }
   }, [ready, colours, painted])
 
   const paintVisible = painted && ready !== null && !showOriginal
