@@ -1,93 +1,92 @@
 import { useRef, type KeyboardEvent, type RefObject } from 'react'
-import { OTHER_FAMILY, TONE_LABEL, lookFamilies, shortName, tonesPresent, stripOf, toneCount, type ToneFilter } from '../lib/looks'
-import type { Scheme } from '../lib/types'
+import { OTHER_FAMILY, stripOf, variantLabel, type Theme } from '../lib/looks'
 import './LookPicker.css'
 
 export const PICKER_ID = 'look-picker'
 
-
 interface Props {
-  schemes: Scheme[]
+  themes: Theme[]
   lookId: string | null
   onLook: (id: string | null) => void
-  filter: ToneFilter
-  onFilter: (f: ToneFilter) => void
   popRef: RefObject<HTMLDivElement | null>
 }
 
-/** Every look, grouped by colour family, as paint-strip chips. Non-modal, so the board stays live behind it. */
-export function LookPicker({ schemes, lookId, onLook, filter, onFilter, popRef }: Props) {
-  const families = lookFamilies(schemes, filter)
-  const flat = families.flatMap(([, looks]) => looks)
-  const current = flat.findIndex((s) => s.id === lookId)
-  const chips = useRef<(HTMLButtonElement | null)[]>([])
+/** One card per theme: its main variant's strip, then the variants as chips. Non-modal, so the board stays live behind it. */
+export function LookPicker({ themes, lookId, onLook, popRef }: Props) {
+  const current = themes.findIndex((t) => t.variants.some((s) => s.id === lookId))
+  const mains = useRef<(HTMLButtonElement | null)[]>([])
 
+  // Arrows, Home and End move between themes (landing on each one's main variant), like ‹ ›.
   const onKey = (ev: KeyboardEvent) => {
+    if (!(ev.target instanceof HTMLElement) || !ev.target.classList.contains('theme-main')) return
     const keys: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
     let next: number
-    if (flat.length === 0) return
     if (ev.key in keys) {
       const step = keys[ev.key]
-      next = current === -1 ? (step > 0 ? 0 : flat.length - 1) : (current + step + flat.length) % flat.length
+      next = current === -1 ? (step > 0 ? 0 : themes.length - 1) : (current + step + themes.length) % themes.length
     }
     else if (ev.key === 'Home') next = 0
-    else if (ev.key === 'End') next = flat.length - 1
+    else if (ev.key === 'End') next = themes.length - 1
     else return
     ev.preventDefault()
-    onLook(flat[next].id)
-    chips.current[next]?.focus()
+    onLook(themes[next].main.id)
+    mains.current[next]?.focus()
   }
 
   return (
-    <div id={PICKER_ID} ref={popRef} popover="auto" className="picker" role="dialog" aria-label="Choose a look">
+    <div id={PICKER_ID} ref={popRef} popover="auto" className="picker" role="dialog" aria-label="Choose a theme">
       <div className="picker-head">
-        <h2 className="picker-title">Looks</h2>
-        <div className="picker-filter" role="group" aria-label="Tone">
-          {([['all', 'All'], ...tonesPresent(schemes).map((t) => [t, TONE_LABEL[t]])] as [ToneFilter, string][]).map(([f, label]) => (
-            <button key={f} type="button" className="btn" aria-pressed={filter === f} onClick={() => onFilter(f)}>
-              {label} <span className="picker-count">{toneCount(schemes, f)}</span>
-            </button>
-          ))}
-        </div>
+        <h2 className="picker-title">Themes</h2>
+        <p className="picker-hint">A card opens its main variant; the chips under it pick another.</p>
         <button type="button" className="btn picker-close" popoverTarget={PICKER_ID} popoverTargetAction="hide">
           Close
         </button>
       </div>
-      <div className="picker-body" role="radiogroup" aria-label="Look" onKeyDown={onKey}>
-        {flat.length === 0 && <p className="picker-empty">No looks of this tone yet. Show All to see every look.</p>}
-        {families.map(([family, looks]) => (
-          <section key={family} className="picker-family" aria-label={family}>
-            <h3 className="picker-family-name">{family}</h3>
-            <div className="picker-chips">
-              {looks.map((s) => {
-                const i = flat.indexOf(s)
-                const label = shortName(s)
-                return (
-                  <button
-                    key={s.id}
-                    ref={(el) => { chips.current[i] = el }}
-                    type="button"
-                    role="radio"
-                    aria-checked={s.id === lookId}
-                    aria-label={family === OTHER_FAMILY ? s.name : `${family}, ${label}`}
-                    tabIndex={i === Math.max(0, current) ? 0 : -1}
-                    className="pick"
-                    title={[s.name, s.mood].filter(Boolean).join('\n')}
-                    onClick={() => onLook(s.id)}
-                  >
-                    <span className="pick-strip" aria-hidden="true">
-                      {stripOf(s).map((hex) => <span key={hex} style={{ background: hex }} />)}
-                    </span>
-                    <span className="pick-name">
-                      {/* "Body + Accent accent": body shade on one line, "+ accent" on the next. */}
-                      {label.split(' + ').map((part, k) => <span key={k}>{k ? `+ ${part}` : part}</span>)}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-          </section>
-        ))}
+      <div className="picker-body" onKeyDown={onKey}>
+        {themes.map((t, i) => {
+          const isCurrent = i === current
+          const name = t.name === OTHER_FAMILY ? t.main.name : t.name
+          const many = t.variants.length > 1
+          return (
+            <section key={t.key} className="theme-card" aria-label={name} data-current={isCurrent || undefined}>
+              <button
+                ref={(el) => { mains.current[i] = el }}
+                type="button"
+                className="theme-main"
+                aria-pressed={isCurrent}
+                tabIndex={i === Math.max(0, current) ? 0 : -1}
+                title={[t.main.name, t.main.mood].filter(Boolean).join('\n')}
+                onClick={() => onLook(t.main.id)}
+              >
+                <span className="pick-strip" aria-hidden="true">
+                  {stripOf(t.main).map((hex) => <span key={hex} style={{ background: hex }} />)}
+                </span>
+                <span className="theme-name">{name}</span>
+                <span className="theme-meta">{many ? `${t.variants.length} variants` : variantLabel(t.main)}</span>
+              </button>
+              {many && (
+                <div className="theme-variants" role="group" aria-label={`Variants of ${name}`}>
+                  {t.variants.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className="pick"
+                      aria-pressed={s.id === lookId}
+                      tabIndex={isCurrent ? 0 : -1}
+                      title={s.name}
+                      onClick={() => onLook(s.id)}
+                    >
+                      <span className="pick-strip" aria-hidden="true">
+                        {stripOf(s).map((hex) => <span key={hex} style={{ background: hex }} />)}
+                      </span>
+                      <span className="pick-name">{variantLabel(s)}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+          )
+        })}
       </div>
     </div>
   )

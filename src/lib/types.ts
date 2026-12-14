@@ -38,6 +38,8 @@ export interface Scheme {
   name: string
   family?: string   // colour family the look belongs to; missing = "Other"
   tone?: Tone       // single = one wall colour, dual = body + accent, tri = body + two accents
+  variant?: string  // short label inside its family's theme ("Standard", "Bold accents"); missing = a theme of its own
+  isDefault?: boolean   // the variant a theme opens on; missing everywhere = its first
   mood: string
   palette: PaletteColour[]
   defaults: Partial<Record<RegionKind, string | null>>   // kind -> palette key; null = leave as-is

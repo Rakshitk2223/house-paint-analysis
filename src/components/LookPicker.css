@@ -1,5 +1,5 @@
-/* Look picker: a non-modal panel under the top bar, so the board keeps repainting behind it.
-   Families flow in columns; each family is one row of paint-strip chips. */
+/* Theme picker: a non-modal panel under the top bar, so the board keeps repainting behind it.
+   One card per theme: the main variant's strip and name, then its variants as small chips. */
 .picker {
   position: fixed;
   inset: calc(var(--topbar-h) + var(--space-1)) var(--space-4) auto;
@@ -33,40 +33,59 @@
   font-weight: var(--weight-normal);
   line-height: var(--leading-tight);
 }
-.picker-filter { display: flex; gap: var(--space-1); }
-.picker-filter .btn { white-space: nowrap; }
-.picker-count { font-variant-numeric: tabular-nums; opacity: 0.8; }
+.picker-hint { font-size: var(--text-sm); color: var(--text-muted); }
 .picker-close { margin-left: auto; }
 
 .picker-body {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-9) * 3), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-9) * 2.5), 1fr));
   align-content: start;
-  gap: var(--space-4) var(--space-6);
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  gap: var(--space-4);
+  padding: var(--space-4);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.picker-empty {
-  grid-column: 1 / -1;
-  color: var(--text-muted);
-}
 
-.picker-family { display: grid; gap: var(--space-1); align-content: start; }
-.picker-family-name {
+.theme-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-md);
+}
+.theme-card[data-current] { border-color: var(--border-strong); background: var(--surface-2); }
+
+.theme-main {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+  transition: background var(--motion-fast) var(--ease);
+}
+.theme-main:hover { background: var(--surface-2); }
+.theme-card[data-current] .theme-main:hover { background: var(--accent-contrast); }
+.theme-main .pick-strip { height: var(--space-5); }
+.theme-name {
+  margin-top: var(--space-1);
   font-family: var(--font-shade);
   font-size: var(--text-lg);
-  font-weight: var(--weight-normal);
   line-height: var(--leading-tight);
 }
-.picker-chips {
+.theme-meta { font-size: var(--text-xs); color: var(--text-muted); }
+
+.theme-variants {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));   /* room for real shade names on two lines */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-1);
 }
 
 .pick {
   display: grid;
+  align-content: start;
   gap: var(--space-1);
   padding: var(--space-1);
   border: var(--hairline) solid transparent;
@@ -75,23 +94,21 @@
   text-align: left;
   transition: background var(--motion-fast) var(--ease);
 }
-.pick:hover { background: var(--surface-2); }
-.pick[aria-checked='true'] {
+.pick:hover { background: var(--accent-contrast); }
+.pick[aria-pressed='true'] {
   border-color: var(--border-strong);
-  background: var(--surface-2);
+  background: var(--accent-contrast);
   box-shadow: inset 0 calc(-1 * var(--rule)) 0 var(--accent);
 }
 .pick-strip {
   display: flex;
-  height: var(--space-4);
+  height: var(--space-2);
   border-radius: var(--radius-sm);
   overflow: hidden;
+  box-shadow: 0 0 0 var(--hairline) var(--border);
 }
 .pick-strip > span { flex: 1; }
 .pick-name {
-  display: grid;
-  align-content: start;
-  min-block-size: calc(2em * var(--leading-tight));   /* rows line up whether a look has one shade or two */
   font-size: var(--text-xs);
   line-height: var(--leading-tight);
   overflow-wrap: anywhere;
@@ -108,6 +125,8 @@
   }
   .picker-head { padding-inline: var(--space-4); }
   .picker-title { display: none; }   /* the sheet sits under the look bar that opened it */
-  .picker-filter { flex: 1; }
-  .picker-body { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .picker-hint { flex: 1; }
+  .picker-body { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3); }
+  .theme-main .pick-strip { height: var(--space-4); }
+  .theme-name { margin-top: 0; }
 }

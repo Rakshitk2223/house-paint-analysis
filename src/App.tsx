@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Board } from './components/Board'
 import { Inspector } from './components/Inspector'
 import { Lightbox } from './components/Lightbox'
 import { TopBar } from './components/TopBar'
-import type { ToneFilter } from './lib/looks'
+import { memoOf, resolveLook, type LookMemo } from './lib/looks'
 import { groupByRoom } from './lib/rooms'
 import { useLocalState } from './state/useLocalState'
 import { useProject } from './state/useProject'
@@ -12,7 +12,7 @@ import './App.css'
 export default function App() {
   const { load, save, edit, retry, reload } = useProject()
   const [lookId, setLookId] = useLocalState<string | null>('look', null)
-  const [filter, setFilter] = useLocalState<ToneFilter>('tone', 'all')
+  const [memo, setMemo] = useLocalState<LookMemo | null>('look-memo', null)   // theme + variant, in case the id changes
   const [details, setDetails] = useLocalState('details', false)
   const [holding, setHolding] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -20,19 +20,25 @@ export default function App() {
   const project = load.kind === 'ready' ? load.project : null
   const scheme = project?.schemes.find((s) => s.id === lookId) ?? null
 
-  // A remembered look that no longer exists falls back to Original.
+  const chooseLook = useCallback((id: string | null) => {
+    setLookId(id)
+    const s = project?.schemes.find((x) => x.id === id)
+    if (s) setMemo(memoOf(s))
+  }, [project, setLookId, setMemo])
+
+  // A remembered look that no longer exists is found again by theme + variant, else theme 1's main variant.
   useEffect(() => {
-    if (project && lookId !== null && !project.schemes.some((s) => s.id === lookId)) setLookId(null)
-  }, [project, lookId, setLookId])
+    if (!project) return
+    const id = resolveLook(project.schemes, lookId, memo)
+    if (id !== lookId) setLookId(id)
+  }, [project, lookId, memo, setLookId])
 
   return (
     <div className="app">
       <TopBar
         schemes={project?.schemes ?? []}
         lookId={scheme ? scheme.id : null}
-        onLook={setLookId}
-        filter={filter}
-        onFilter={setFilter}
+        onLook={chooseLook}
         holding={holding}
         onHold={setHolding}
         save={save}

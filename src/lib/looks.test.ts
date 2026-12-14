@@ -1,66 +1,85 @@
 import { describe, expect, it } from 'vitest'
-import { OTHER_FAMILY, lookFamilies, lookOrder, shortName, stepLook, stripOf, toneCount, tonesPresent, usableFilter } from './looks'
+import { OTHER_FAMILY, memoOf, resolveLook, shortName, stepTheme, stepVariant, stripOf, themesOf, variantLabel } from './looks'
 import type { Scheme } from './types'
 
-const look = (id: string, family?: string, tone?: 'single' | 'dual' | 'tri', hexes = ['#aaaaaa']): Scheme => ({
-  id, name: id, family, tone, mood: '', notes: '', defaults: {}, assign: {},
+const look = (id: string, family?: string, variant?: string, isDefault?: boolean, hexes = ['#aaaaaa']): Scheme => ({
+  id, name: id, family, variant, isDefault, mood: '', notes: '', defaults: {}, assign: {},
   palette: hexes.map((hex, i) => ({ key: `k${i}`, name: '', code: null, hex })),
 })
 
 const schemes = [
-  look('legacy'),                       // no family: goes to Other, listed last
-  look('sand-a', 'Sand', 'single'),
-  look('moss-ab', 'Moss', 'dual'),
-  look('sand-ab', 'Sand', 'dual'),
-  look('moss-a', 'Moss', 'single'),
+  look('legacy'),                                  // no family, no variant: its own theme, listed last
+  look('sand-min', 'Sand', 'Minimal accents'),
+  look('sand-std', 'Sand', 'Standard', true),
+  look('moss-std', 'Moss', 'Standard'),            // no isDefault anywhere in Moss: the first is main
+  look('old-haldi', 'Haldi'),                      // family but no variant: a theme of its own
+  look('sand-bold', 'Sand', 'Bold accents'),
+  look('moss-tri', 'Moss', 'Tri-tone'),
 ]
+const themes = themesOf(schemes)
 
-describe('lookFamilies', () => {
-  it('groups by family in first-seen order with Other last', () => {
-    expect(lookFamilies(schemes, 'all').map(([f, l]) => [f, l.map((s) => s.id)])).toEqual([
-      ['Sand', ['sand-a', 'sand-ab']],
-      ['Moss', ['moss-ab', 'moss-a']],
+describe('themesOf', () => {
+  it('groups variants by family in first-seen order, looks with no family last', () => {
+    expect(themes.map((t) => [t.name, t.variants.map((s) => s.id)])).toEqual([
+      ['Sand', ['sand-min', 'sand-std', 'sand-bold']],
+      ['Moss', ['moss-std', 'moss-tri']],
+      ['Haldi', ['old-haldi']],
       [OTHER_FAMILY, ['legacy']],
     ])
   })
 
-  it('filters by tone and drops empty families; untoned looks only show under All', () => {
-    expect(lookFamilies(schemes, 'dual').map(([f, l]) => [f, l.map((s) => s.id)])).toEqual([
-      ['Sand', ['sand-ab']],
-      ['Moss', ['moss-ab']],
-    ])
-    expect(toneCount(schemes, 'single')).toBe(2)
-    expect(toneCount(schemes, 'all')).toBe(5)
+  it('opens each theme on its isDefault variant, else its first', () => {
+    expect(themes.map((t) => t.main.id)).toEqual(['sand-std', 'moss-std', 'old-haldi', 'legacy'])
   })
 
-  it('treats a blank family as Other', () => {
-    expect(lookFamilies([look('x', '  ')], 'all')[0][0]).toBe(OTHER_FAMILY)
+  it('labels a variant by `variant`, or by its name without the family when it has none', () => {
+    expect(variantLabel(schemes[1])).toBe('Minimal accents')
+    expect(variantLabel({ ...look('x', 'Haldi'), name: 'Haldi – Ginger Root' })).toBe('Ginger Root')
   })
 })
 
-describe('stepLook', () => {
-  it('flips through Original then each look in family order, wrapping both ways', () => {
-    expect(lookOrder(schemes, 'all')).toEqual([null, 'sand-a', 'sand-ab', 'moss-ab', 'moss-a', 'legacy'])
-    expect(stepLook(schemes, 'all', null, 1)).toBe('sand-a')
-    expect(stepLook(schemes, 'all', 'sand-ab', 1)).toBe('moss-ab')
-    expect(stepLook(schemes, 'all', 'legacy', 1)).toBe(null)
-    expect(stepLook(schemes, 'all', null, -1)).toBe('legacy')
-  })
-
-  it('steps only through the filtered looks; a hidden current look starts from Original', () => {
-    expect(stepLook(schemes, 'single', 'sand-a', 1)).toBe('moss-a')
-    expect(stepLook(schemes, 'single', 'moss-ab', 1)).toBe('sand-a')
-    expect(stepLook(schemes, 'single', 'moss-ab', -1)).toBe('moss-a')
+describe('stepTheme', () => {
+  it('flips Original then each theme, landing on its main variant, wrapping both ways', () => {
+    expect(stepTheme(themes, null, 1)).toBe('sand-std')
+    expect(stepTheme(themes, 'sand-bold', 1)).toBe('moss-std')   // from any Sand variant
+    expect(stepTheme(themes, 'moss-tri', -1)).toBe('sand-std')
+    expect(stepTheme(themes, 'legacy', 1)).toBe(null)
+    expect(stepTheme(themes, null, -1)).toBe('legacy')
   })
 
   it('with no looks, stays on Original', () => {
-    expect(stepLook([], 'all', null, 1)).toBe(null)
+    expect(stepTheme([], null, 1)).toBe(null)
+  })
+})
+
+describe('stepVariant', () => {
+  it('steps within the theme, wrapping, and does nothing on Original or a one-look theme', () => {
+    expect(stepVariant(themes, 'sand-std', 1)).toBe('sand-bold')
+    expect(stepVariant(themes, 'sand-bold', 1)).toBe('sand-min')
+    expect(stepVariant(themes, 'sand-min', -1)).toBe('sand-bold')
+    expect(stepVariant(themes, null, 1)).toBe(null)
+    expect(stepVariant(themes, 'legacy', 1)).toBe('legacy')
+  })
+})
+
+describe('resolveLook', () => {
+  it('keeps a look that exists, and Original', () => {
+    expect(resolveLook(schemes, 'moss-tri', null)).toBe('moss-tri')
+    expect(resolveLook(schemes, null, null)).toBe(null)
+  })
+
+  it('finds a renamed look by theme + variant, then by theme, else the first theme main', () => {
+    expect(resolveLook(schemes, 'gone', memoOf(schemes[5]))).toBe('sand-bold')
+    expect(resolveLook(schemes, 'gone', { theme: 'Moss', variant: 'Removed' })).toBe('moss-std')
+    expect(resolveLook(schemes, 'gone', { theme: 'Nope', variant: 'Standard' })).toBe('sand-std')
+    expect(resolveLook(schemes, 'gone', null)).toBe('sand-std')
+    expect(resolveLook([], 'gone', null)).toBe(null)
   })
 })
 
 describe('stripOf', () => {
   it('drops repeated paint (a single-tone look uses one hex for body and accent)', () => {
-    expect(stripOf(look('s', 'F', 'single', ['#BCA381', '#bca381', '#eaeae9']))).toEqual(['#bca381', '#eaeae9'])
+    expect(stripOf(look('s', 'F', undefined, undefined, ['#BCA381', '#bca381', '#eaeae9']))).toEqual(['#bca381', '#eaeae9'])
   })
 })
 
@@ -69,22 +88,5 @@ describe('shortName', () => {
     expect(shortName({ ...look('x', 'Haldi & Honey'), name: 'Haldi & Honey – Ginger Root + Honey Oatmeal-N accent' }))
       .toBe('Ginger Root + Honey Oatmeal-N accent')
     expect(shortName({ ...look('y'), name: 'Terracotta' })).toBe('Terracotta')
-  })
-})
-
-describe('tone filter', () => {
-  it('offers only tones some look has, in a fixed order', () => {
-    const tri = [look('a', 'F', 'tri'), look('b', 'F', 'dual'), look('c')]
-    expect(tonesPresent(tri)).toEqual(['dual', 'tri'])
-  })
-
-  it('a remembered tone nobody uses any more falls back to All', () => {
-    const noSingles = [look('a', 'F', 'tri'), look('b', 'F', 'dual')]
-    expect(usableFilter(noSingles, 'single')).toBe('all')
-    expect(usableFilter(noSingles, 'tri')).toBe('tri')
-  })
-
-  it('a tri look shows its three paints plus the ceiling white', () => {
-    expect(stripOf(look('t', 'F', 'tri', ['#bca381', '#9a533d', '#5a6d52', '#eaeae9']))).toHaveLength(4)
   })
 })
