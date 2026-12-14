@@ -81,7 +81,9 @@ The app feathers only the outer edge (paintable vs not) with a 1–2px blur in J
     "defaults": { "wall": "base", "ceiling": "ceiling", "pillar": "base", "cabinet": null },  // null = leave as-is
     "assign": { "hall-tv-wall": "accent" },          // surface id -> palette key; overrides defaults
     "notes": "why it works with the red/white cupboards, sofa…",
-    "family": "Terracotta & Sand", "tone": "single|dual"   // picker groups by family; name = "<family> – <walls>"
+    "family": "Earth & Ink", "variant": "Standard", "isDefault": true, "tone": "dual|tri"
+    // family = theme (one palette); variant = placement/cupboard option; exactly one isDefault per theme;
+    // name = "<theme> – <variant>: <walls>"
   }]
 }
 ```
@@ -137,14 +139,16 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   (their code 7809 is "Chinese Tea"). Beams/soffits/bulkheads are their own surfaces (`hall-beams`, `dining-beams`,
   `bedroom-beams`) in ceiling white in every look. Source of truth: `data/design/` (`python3 data/design/apply3.py in.json out.json`,
   then PUT); v2 backed up in `data/backup-looks-v2.json`.
-- ✅ Looks v5 (2026-12-14): 26 looks. First, family "Designed for your home" (`data/design/curated.json`, butler's brief built
-  on the teal sofa, the one fixed piece; he can re-sheet the bed and wrap cupboards): 6 looks, each paint-only and "+ cupboards"
-  (solid matte vinyl, hex only, code null). Then 8 duals + 6 tri-tones (v4). Accent walls by room: living = TV wall, dining curtain
-  wall, `hall-entry-wall`, `passage-end-wall`; bedroom = bed-head wall only (never the wall you wake up facing); study = end wall
-  only; kitchen walls never accent. Cupboard surfaces (kept as-is in paint looks): `kitchen-lower`, `kitchen-upper` (door frames,
-  glass stays), `display-cabinet` (red glass cabinet frame), `bedroom-wardrobe`; one region per door colour so a wrap paints evenly.
-  Shades: nearest AP match by CIEDE2000, ΔE kept in curated.json. Backups: `data/backup-looks-v3.json`, `-v4.json`,
-  `-v5-accents.json`; hand-edited labels in `data/backup-labels/`.
+- ✅ Looks v6 (2026-12-14, his ask "same colours are variants, not themes"): 14 themes, 64 looks. Each theme has variants
+  Standard (default) / Minimal accents / Bold accents / Tri-tone (if it has a third colour) / + cupboards / Tri-tone + cupboards;
+  merged themes keep their old look ids as extra variants (e.g. `terracotta` = Earth & Ink "Almond Sand body"). Six curated
+  themes come first (`data/design/curated.json`, built on the teal sofa, the one fixed piece; cupboards = solid matte vinyl, hex
+  only). Placements: Minimal = TV wall + bed-head wall + study end wall; Standard adds the dining curtain wall, `hall-entry-wall`,
+  `passage-end-wall`; Bold adds `hall-sofa-wall` (stops at the door frame) and `bedroom-photo-wall`. Kitchen walls are never
+  accent; never accent the wall you wake up facing. Cupboard surfaces (kept as-is in paint variants): `kitchen-lower`,
+  `kitchen-upper` (frames only, glass stays), `display-cabinet`, `bedroom-wardrobe`, one region per door colour. Shades: nearest AP
+  match by CIEDE2000, ΔE kept in curated.json. Generator: `data/design/schemes3.py` via apply3.py. Backups:
+  `data/backup-looks-v3.json` … `-v5.json`; hand-edited labels in `data/backup-labels/`.
 - ✅ His 8 photos prepped (`hall-1..3`, `dining-1..2`, `bedroom-1..2`, `study-1`; 3 min 40 s; originals stay in the gitignored
   `house wal/`). `/design-looks` run; 11 surfaces. Looks v2 (bold, his ask): Terracotta,
   Forest, Monsoon, Haldi. Mid-tone body walls plus a deeper accent per room, white ceilings, all verified Asian Paints codes.
