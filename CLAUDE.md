@@ -177,7 +177,10 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   Write themes into `data/design/cards.json` (format in card.py's docstring), then `card.py push`: apply3 + check_walls + PUT
   to the running dev server (or project.json). Card themes list first, get the usual variants, and carry `book`; the top bar's
   "Shade card" select shows one card's themes. Other brands: `data/design/catalogues/<brand>.json`, keyed `<brand>:<code>`
-  inside apply3. Dry run: 0.1 s from cards.json to saved.
+  inside apply3. Dry run: 0.1 s from cards.json to saved. Catalogues (2026-12-20, official sites only): Berger 2,315, Nerolac
+  2,128 (9 without hex), JSW 1,832, Nippon 1,145. Websites list fewer shades than printed cards (Berger's 1T0624 and 53 Nippon
+  PDF codes are missing), so a card code can come back "not in the catalogue": never guess it. `info` accepts loose typing
+  (w212, "np n 1817 p", a bare 1817 if unique); Nerolac 02585 ≠ 2585.
 - ⏳ Next: he picks finalists, then prune the rest. Hole-fill was dropped: the "pockets" were glare and real objects.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
