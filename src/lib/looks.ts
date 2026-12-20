@@ -89,6 +89,12 @@ export function shortName(s: Scheme) {
   return s.name.slice(family.length).replace(/^[\s–—:,-]+/, '') || s.name
 }
 
+/** Shade cards the looks were built from, in the order they first appear (newest card first in project.json). */
+export const booksOf = (schemes: Scheme[]) => [...new Set(schemes.flatMap((s) => (s.book?.trim() ? [s.book.trim()] : [])))]
+
+/** Only the themes built from one shade card. */
+export const bookThemes = (themes: Theme[], book: string) => themes.filter((t) => t.variants.some((s) => s.book?.trim() === book))
+
 /** A favourite: the look id, plus its theme + variant so a renamed id can be found again. */
 export interface Fav extends LookMemo { id: string }
 

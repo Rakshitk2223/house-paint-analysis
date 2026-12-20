@@ -227,7 +227,18 @@
   .topbar:not([data-share]) .topbar-name { display: none; }
 }
 
-/* Narrower than the one-row header needs: row 1 = wordmark and actions, row 2 = Original · ‹ · look (fills) · › · count. */
+/* Narrower than the one-row header needs: row 1 = wordmark and actions, row 2 = Original · ‹ · look (fills) · › · count.
+   The shade-card filter adds ~200px to the actions, so with it the bar goes two-row below 1800px instead of 1200px. */
+@media (max-width: 1800px) {
+  .topbar:has(.book-filter) {
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'brand brand end end end'
+      'orig prev look next vars';
+    row-gap: var(--space-2);
+  }
+  .topbar:has(.book-filter) .topbar-end { inline-size: 0; min-inline-size: 100%; }
+}
 @media (max-width: 1200px) {
   .topbar {
     grid-template-columns: auto auto minmax(0, 1fr) auto auto;
@@ -274,4 +285,11 @@
   .label-narrow { display: inline; }
   .save { min-inline-size: 0; }
   .save-error { grid-column: 1 / -1; max-width: none; }
+}
+
+/* Shade-card filter: a native select dressed as the bar's buttons; a long card name truncates, the full one is in the list. */
+.book-filter { max-inline-size: calc(var(--space-9) * 2.5); text-overflow: ellipsis; cursor: pointer; }
+.book-filter:has(option:checked:not([value=''])) { background: var(--accent); color: var(--accent-contrast); }
+@media (max-width: 900px) {
+  .book-filter { max-inline-size: calc(var(--space-9) * 1.5); }
 }

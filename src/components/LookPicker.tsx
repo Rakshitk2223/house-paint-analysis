@@ -10,10 +10,11 @@ interface Props {
   onLook: (id: string | null) => void
   popRef: RefObject<HTMLDivElement | null>
   favourites: { text: string; count: number; onShowAll: () => void } | null   // set while the favourites filter is on
+  book: { name: string; onShowAll: () => void } | null                        // set while one shade card is picked
 }
 
 /** One card per theme: its main variant's strip, then the variants as chips. Non-modal, so the board stays live behind it. */
-export function LookPicker({ themes, lookId, onLook, popRef, favourites }: Props) {
+export function LookPicker({ themes, lookId, onLook, popRef, favourites, book }: Props) {
   const current = themes.findIndex((t) => t.variants.some((s) => s.id === lookId))
   const mains = useRef<(HTMLButtonElement | null)[]>([])
 
@@ -43,6 +44,12 @@ export function LookPicker({ themes, lookId, onLook, popRef, favourites }: Props
             <p className="picker-hint">Only the looks you hearted. Copy the list to send it on.</p>
             <CopyList text={favourites.text} count={favourites.count} />
             <button type="button" className="btn" onClick={favourites.onShowAll}>Show all</button>
+          </>
+        ) : book ? (
+          <>
+            <h2 className="picker-title">{book.name}</h2>
+            <p className="picker-hint">Only the themes built from your picks from this card.</p>
+            <button type="button" className="btn" onClick={book.onShowAll}>Show all</button>
           </>
         ) : (
           <>

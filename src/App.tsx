@@ -3,7 +3,7 @@ import { Board } from './components/Board'
 import { Inspector } from './components/Inspector'
 import { Lightbox } from './components/Lightbox'
 import { TopBar } from './components/TopBar'
-import { favThemes, memoOf, nextFavourite, resolveFavs, resolveLook, themesOf, type Fav, type LookMemo } from './lib/looks'
+import { bookThemes, booksOf, favThemes, memoOf, nextFavourite, resolveFavs, resolveLook, themesOf, type Fav, type LookMemo } from './lib/looks'
 import { groupByRoom } from './lib/rooms'
 import { useLocalState } from './state/useLocalState'
 import { useProject } from './state/useProject'
@@ -16,6 +16,7 @@ export default function App() {
   const [details, setDetails] = useLocalState('details', false)
   const [favs, setFavs] = useLocalState<Fav[]>('favourites', [])   // per device: the shared copy has no backend
   const [favOnly, setFavOnly] = useState(false)
+  const [book, setBook] = useLocalState<string | null>('book', null)   // one shade card's themes only; null = all
   const [holding, setHolding] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
 
@@ -43,6 +44,8 @@ export default function App() {
   }, [project, favs, setFavs])
 
   const themes = useMemo(() => (project ? themesOf(project.schemes) : []), [project])
+  const books = useMemo(() => (project ? booksOf(project.schemes) : []), [project])
+  const activeBook = book !== null && books.includes(book) ? book : null   // a card whose looks are gone switches itself off
   const favIds = useMemo(() => new Set(favs.map((f) => f.id)), [favs])
   const filtering = favOnly && favs.length > 0   // the filter switches itself off when the last heart goes
 
@@ -61,17 +64,28 @@ export default function App() {
 
   const showFavs = useCallback((on: boolean) => {
     setFavOnly(on)
+    if (on) setBook(null)   // one filter at a time
     // Switching the filter on from a look that isn't a favourite lands on the first favourite.
     if (on && (lookId === null || !favIds.has(lookId))) {
       const first = favThemes(themes, favIds)[0]
       if (first) chooseLook(first.main.id)
     }
-  }, [lookId, favIds, themes, chooseLook])
+  }, [lookId, favIds, themes, chooseLook, setBook])
+
+  const showBook = useCallback((b: string | null) => {
+    setBook(b)
+    if (b === null) return
+    setFavOnly(false)
+    // Picking a card from a look that isn't on it lands on the card's first theme.
+    const onCard = bookThemes(themes, b)
+    if (onCard.length && !onCard.some((t) => t.variants.some((s) => s.id === lookId))) chooseLook(onCard[0].main.id)
+  }, [themes, lookId, chooseLook, setBook])
 
   return (
     <div className="app">
       <TopBar
         schemes={project?.schemes ?? []}
+        books={{ list: books, current: filtering ? null : activeBook, onBook: showBook }}
         lookId={scheme ? scheme.id : null}
         onLook={chooseLook}
         favs={{ ids: favIds, only: filtering, onOnly: showFavs, onToggle: toggleFav }}

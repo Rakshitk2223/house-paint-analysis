@@ -40,6 +40,7 @@ export interface Scheme {
   tone?: Tone       // single = one wall colour, dual = body + accent, tri = body + two accents
   variant?: string  // short label inside its family's theme ("Standard", "Bold accents"); missing = a theme of its own
   isDefault?: boolean   // the variant a theme opens on; missing everywhere = its first
+  book?: string     // the shade card (fan deck) its colours were picked from; the top bar can show one card's themes only
   mood: string
   palette: PaletteColour[]
   defaults: Partial<Record<RegionKind, string | null>>   // kind -> palette key; null = leave as-is

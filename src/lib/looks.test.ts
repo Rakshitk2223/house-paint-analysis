@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { OTHER_FAMILY, favThemes, favouritesText, memoOf, nextFavourite, resolveFavs, resolveLook, shortName, stepTheme, stepVariant, stripOf, themesOf, variantLabel } from './looks'
+import { OTHER_FAMILY, bookThemes, booksOf, favThemes, favouritesText, memoOf, nextFavourite, resolveFavs, resolveLook, shortName, stepTheme, stepVariant, stripOf, themesOf, variantLabel } from './looks'
 import type { Scheme } from './types'
 
 const look = (id: string, family?: string, variant?: string, isDefault?: boolean, hexes = ['#aaaaaa']): Scheme => ({
@@ -146,5 +146,20 @@ describe('favourites', () => {
       ],
     }])
     expect(favouritesText(named, new Set(['o-std']))).toBe('Oxblood & Oat – Standard: Warmstone / Fizzy Cola-N (0N02, 9987)')
+  })
+})
+
+describe('booksOf / bookThemes', () => {
+  const card = (s: Scheme, book: string): Scheme => ({ ...s, book })
+  const withBooks = [card(look('rc-std', 'Royale Calm', 'Standard', true), 'AP Royale card'), card(look('rc-bold', 'Royale Calm', 'Bold accents'), 'AP Royale card'),
+    card(look('bg-std', 'Berger Sky', 'Standard'), ' Berger card '), ...schemes]
+  it('lists each card once, in first-seen order, trimmed', () => {
+    expect(booksOf(withBooks)).toEqual(['AP Royale card', 'Berger card'])
+    expect(booksOf(schemes)).toEqual([])
+  })
+  it('keeps only the themes built from that card, with all their variants', () => {
+    const t = bookThemes(themesOf(withBooks), 'AP Royale card')
+    expect(t.map((x) => [x.name, x.variants.map((s) => s.id)])).toEqual([['Royale Calm', ['rc-std', 'rc-bold']]])
+    expect(bookThemes(themesOf(withBooks), 'Berger card').map((x) => x.name)).toEqual(['Berger Sky'])
   })
 })

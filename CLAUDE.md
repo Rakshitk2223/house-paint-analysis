@@ -81,7 +81,8 @@ The app feathers only the outer edge (paintable vs not) with a 1–2px blur in J
     "defaults": { "wall": "base", "ceiling": "ceiling", "pillar": "base", "cabinet": null },  // null = leave as-is
     "assign": { "hall-tv-wall": "accent" },          // surface id -> palette key; overrides defaults
     "notes": "why it works with the red/white cupboards, sofa…",
-    "family": "Earth & Ink", "variant": "Standard", "isDefault": true, "tone": "dual|tri"
+    "family": "Earth & Ink", "variant": "Standard", "isDefault": true, "tone": "dual|tri",
+    "book": "Asian Paints – Royale card"   // optional: the shade card it was built from; the top bar's card filter
     // family = theme (one palette); variant = placement/cupboard option; exactly one isDefault per theme;
     // name = "<theme> – <variant>: <walls>"
   }]
@@ -171,6 +172,12 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 - ✅ Share copy: `npm run build:share` (scripts/build-share.mjs: VITE_SHARE=1 build + only project.json, photos, labels;
   fails on GPS) behind a Netlify Edge Function password gate (`netlify/gate/gate.ts`, cookie = HMAC keyed by SHARE_PASSWORD,
   503 when unset, 10 guesses/min per IP). Deploy steps (pwsh) in README. Repo is public: the password lives only in Netlify env.
+- ✅ Shade-card mode (2026-12-20): he picks colours from a physical card and sends brand + codes. `python3 data/design/card.py
+  info <brand> <codes…>` looks them up (name, hex, L*/C*/hue, role hint, pink warning; unknown codes fail, never guessed).
+  Write themes into `data/design/cards.json` (format in card.py's docstring), then `card.py push`: apply3 + check_walls + PUT
+  to the running dev server (or project.json). Card themes list first, get the usual variants, and carry `book`; the top bar's
+  "Shade card" select shows one card's themes. Other brands: `data/design/catalogues/<brand>.json`, keyed `<brand>:<code>`
+  inside apply3. Dry run: 0.1 s from cards.json to saved.
 - ⏳ Next: he picks finalists, then prune the rest. Hole-fill was dropped: the "pockets" were glare and real objects.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the

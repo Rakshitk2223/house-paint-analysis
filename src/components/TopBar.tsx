@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { shareMode } from '../lib/share'
-import { OTHER_FAMILY, favThemes, favouritesText, stepTheme, stepVariant, stripOf, themeIndex, themesOf, variantLabel, type Theme } from '../lib/looks'
+import { OTHER_FAMILY, bookThemes, favThemes, favouritesText, stepTheme, stepVariant, stripOf, themeIndex, themesOf, variantLabel, type Theme } from '../lib/looks'
 import type { Scheme } from '../lib/types'
 import type { SaveState } from '../state/useProject'
 import { LookPicker, PICKER_ID } from './LookPicker'
@@ -14,8 +14,16 @@ export interface Favourites {
   onToggle: (id: string) => void
 }
 
+/** Shade cards: picking one shows only the themes built from it. Off whenever favourites are on, and the reverse. */
+export interface Books {
+  list: string[]
+  current: string | null
+  onBook: (book: string | null) => void
+}
+
 interface Props {
   schemes: Scheme[]
+  books: Books
   lookId: string | null
   onLook: (id: string | null) => void
   favs: Favourites
@@ -27,7 +35,7 @@ interface Props {
   onDetails: (on: boolean) => void
 }
 
-export function TopBar({ schemes, lookId, onLook, favs, holding, onHold, save, onRetry, details, onDetails }: Props) {
+export function TopBar({ schemes, books, lookId, onLook, favs, holding, onHold, save, onRetry, details, onDetails }: Props) {
   const ref = useRef<HTMLElement>(null)
 
   // The bar is one, two or three rows depending on the width; publish where it really ends,
@@ -45,8 +53,20 @@ export function TopBar({ schemes, lookId, onLook, favs, holding, onHold, save, o
   return (
     <header className="topbar" ref={ref} data-share={shareMode() || undefined}>
       <h1 className="topbar-name">{shareMode() ? 'House paint: pick your favourite' : 'House paint'}</h1>
-      <LookBar schemes={schemes} lookId={lookId} onLook={onLook} favs={favs} />
+      <LookBar schemes={schemes} book={books.current} onBook={books.onBook} lookId={lookId} onLook={onLook} favs={favs} />
       <div className="topbar-end">
+        {books.list.length > 0 && (
+          <select
+            className="btn book-filter"
+            aria-label="Shade card"
+            title="Show only the themes built from one shade card"
+            value={books.current ?? ''}
+            onChange={(e) => books.onBook(e.target.value || null)}
+          >
+            <option value="">All themes</option>
+            {books.list.map((b) => <option key={b} value={b}>{b}</option>)}
+          </select>
+        )}
         <button
           type="button"
           className="btn fav-filter"
@@ -79,16 +99,23 @@ export function TopBar({ schemes, lookId, onLook, favs, holding, onHold, save, o
   )
 }
 
-function LookBar({ schemes, lookId, onLook, favs }: Pick<Props, 'schemes' | 'lookId' | 'onLook' | 'favs'>) {
+function LookBar({ schemes, book, onBook, lookId, onLook, favs }: Pick<Props, 'schemes' | 'lookId' | 'onLook' | 'favs'> & {
+  book: string | null
+  onBook: (book: string | null) => void
+}) {
   const popRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const allThemes = useMemo(() => themesOf(schemes), [schemes])
-  const themes = useMemo(() => (favs.only ? favThemes(allThemes, favs.ids) : allThemes), [favs.only, favs.ids, allThemes])
+  const themes = useMemo(
+    () => (favs.only ? favThemes(allThemes, favs.ids) : book ? bookThemes(allThemes, book) : allThemes),
+    [favs.only, favs.ids, book, allThemes],
+  )
+  const filtered = favs.only || book !== null   // a filter is on: ‹ › skip Original, like favourites always did
   const scheme = schemes.find((s) => s.id === lookId) ?? null
   const at = themeIndex(themes, lookId)
   const theme = themes[at] as Theme | undefined
   const hasLooks = schemes.length > 0
-  const step = useCallback((by: number) => onLook(stepTheme(themes, lookId, by, !favs.only)), [themes, lookId, onLook, favs.only])
+  const step = useCallback((by: number) => onLook(stepTheme(themes, lookId, by, !filtered)), [themes, lookId, onLook, filtered])
   const { onToggle } = favs
   const stepVar = useCallback((by: number) => onLook(stepVariant(themes, lookId, by)), [themes, lookId, onLook])
 
@@ -162,6 +189,7 @@ function LookBar({ schemes, lookId, onLook, favs }: Pick<Props, 'schemes' | 'loo
         onLook={onLook}
         popRef={popRef}
         favourites={favs.only ? { text: favouritesText(allThemes, favs.ids), count: favs.ids.size, onShowAll: () => favs.onOnly(false) } : null}
+        book={book && !favs.only ? { name: book, onShowAll: () => onBook(null) } : null}
       />
     </div>
   )
