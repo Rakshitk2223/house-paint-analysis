@@ -181,6 +181,12 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   2,128 (9 without hex), JSW 1,832, Nippon 1,145. Websites list fewer shades than printed cards (Berger's 1T0624 and 53 Nippon
   PDF codes are missing), so a card code can come back "not in the catalogue": never guess it. `info` accepts loose typing
   (w212, "np n 1817 p", a bare 1817 if unique); Nerolac 02585 ≠ 2585.
+- ✅ His shade cards (2026-12-21): Royale + Apcolite, read from his photos, all codes catalogue-checked. 6 themes / 18 looks in
+  `data/design/cards.json` (Royale: Sands of Time & Ethnic Brown = his 3 picks, Basra Pearl & Almond Sand; Apcolite: Rosewood &
+  Bonewhite, Amber Teak & Weathered White, Sleigh Bells & Enlighten, Green Sprouts & Enlighten). Rejected on render: Confetti
+  (reads white), Dusty Trail (house goes orange), Waikiki as main accent (too bright), Tree of Life (mint). Looks before this:
+  `data/backup-looks-v18.json`. Sabyasachi (SA##) / Shvet (SV##) and 0997/0908 have NO hex on asianpaints.com (shade API 500,
+  no swatch, collection palettes empty); the official PDFs give print CMYK only. His card prints Mysore Ivory as SA04.
 - ⏳ Next: he picks finalists, then prune the rest. Hole-fill was dropped: the "pockets" were glare and real objects.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
