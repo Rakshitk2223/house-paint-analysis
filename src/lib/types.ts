@@ -48,8 +48,14 @@ export interface Scheme {
   notes: string
 }
 
+/** A door colour for the door picker: painted on the doors surface over whatever look is showing. */
+export interface DoorColour extends PaletteColour {
+  note?: string   // finish advice and which looks it suits
+}
+
 export interface Project {
   photos: Photo[]
+  doors?: DoorColour[]
   surfaces?: Surface[]
   schemes: Scheme[]
 }

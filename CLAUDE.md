@@ -195,6 +195,12 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   of Life (mint). Every card shade but 0997 is machine-tinted, so the shop's tinter can likely make any AP code (ask the shop). Looks before this:
   `data/backup-looks-v18.json`. Sabyasachi (SA##) / Shvet (SV##) and 0997/0908 have NO hex on asianpaints.com (shade API 500,
   no swatch, collection palettes empty); the official PDFs give print CMYK only. His card prints Mysore Ivory as SA04.
+- ✅ Doors (2026-12-21): prep never labelled doors (ADE "door" → 0). `data/design/doors.py` (prep venv) added one region per
+  photo from Mask2Former door/screen-door pixels (kind cabinet, `doors-and-frames`; label backups `*.before-doors.png`;
+  dining-1 #31 is the glass balcony door: in no surface, never painted). `project.json.doors` (written by apply3 `DOORS`): 7 dark
+  enamel colours with real codes (Black, Raven Song 8253, Otter Brown-N 9582, Caffeine 8653, Walnut Bark-N 9932, Cedar Bark-N K194,
+  Coromandel Indigo SA35 approx.). The picker head's "Doors" chips paint them over any look, Original too (`src/lib/doors.ts`
+  `withDoor`; choice in localStorage). Black shows as #1c1c1c (a #000 target paints a flat hole). Solid colour only: no wood grain.
 - ⏳ Next: he picks finalists, then prune the rest. Hole-fill was dropped: the "pockets" were glare and real objects.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the

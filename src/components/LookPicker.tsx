@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { OTHER_FAMILY, paintsOf, stripOf, variantLabel, type Theme } from '../lib/looks'
+import type { Doors } from './TopBar'
 import './LookPicker.css'
 
 export const PICKER_ID = 'look-picker'
@@ -11,10 +12,11 @@ interface Props {
   popRef: RefObject<HTMLDivElement | null>
   favourites: { text: string; count: number; onShowAll: () => void } | null   // set while the favourites filter is on
   book: { name: string; onShowAll: () => void } | null                        // set while one shade card is picked
+  doors: Doors
 }
 
 /** One card per theme: its main variant's strip, then the variants as chips. Non-modal, so the board stays live behind it. */
-export function LookPicker({ themes, lookId, onLook, popRef, favourites, book }: Props) {
+export function LookPicker({ themes, lookId, onLook, popRef, favourites, book, doors }: Props) {
   const current = themes.findIndex((t) => t.variants.some((s) => s.id === lookId))
   const mains = useRef<(HTMLButtonElement | null)[]>([])
 
@@ -57,6 +59,7 @@ export function LookPicker({ themes, lookId, onLook, popRef, favourites, book }:
             <p className="picker-hint">A card opens its main variant; the chips under it pick another.</p>
           </>
         )}
+        {doors.list.length > 0 && <DoorPicker doors={doors} />}
         <button type="button" className="btn picker-close" popoverTarget={PICKER_ID} popoverTargetAction="hide">
           Close
         </button>
@@ -141,5 +144,29 @@ function CopyList({ text, count }: { text: string; count: number }) {
         />
       )}
     </>
+  )
+}
+
+/** Door colour for every look: the chips are the colours, the code shows beside the name, the note says where it works. */
+function DoorPicker({ doors }: { doors: Doors }) {
+  const { list, current, onDoor } = doors
+  return (
+    <fieldset className="doors">
+      <legend className="doors-legend">Doors</legend>
+      <div className="doors-options">
+        <button type="button" className="door-pick" aria-pressed={current === null} onClick={() => onDoor(null)}>
+          <span className="door-chip door-chip-none" aria-hidden="true" />
+          <span className="door-name">As now</span>
+        </button>
+        {list.map((d) => (
+          <button key={d.key} type="button" className="door-pick" aria-pressed={current?.key === d.key} title={d.note} onClick={() => onDoor(d.key)}>
+            <span className="door-chip" aria-hidden="true" style={{ background: d.hex }} />
+            <span className="door-name">{d.name.replace(/ \(.*\)$/, '')}</span>
+            <span className="door-code">{d.code}</span>
+          </button>
+        ))}
+      </div>
+      {current?.note && <p className="doors-note">{current.note}</p>}
+    </fieldset>
   )
 }

@@ -4,6 +4,7 @@ import { Inspector } from './components/Inspector'
 import { Lightbox } from './components/Lightbox'
 import { TopBar } from './components/TopBar'
 import { bookThemes, booksOf, favThemes, memoOf, nextFavourite, resolveFavs, resolveLook, themesOf, type Fav, type LookMemo } from './lib/looks'
+import { withDoor } from './lib/doors'
 import { groupByRoom } from './lib/rooms'
 import { useLocalState } from './state/useLocalState'
 import { useProject } from './state/useProject'
@@ -17,11 +18,14 @@ export default function App() {
   const [favs, setFavs] = useLocalState<Fav[]>('favourites', [])   // per device: the shared copy has no backend
   const [favOnly, setFavOnly] = useState(false)
   const [book, setBook] = useLocalState<string | null>('book', null)   // one shade card's themes only; null = all
+  const [doorKey, setDoorKey] = useLocalState<string | null>('door', null)   // door colour over every look; null = as photographed
   const [holding, setHolding] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
 
   const project = load.kind === 'ready' ? load.project : null
   const scheme = project?.schemes.find((s) => s.id === lookId) ?? null
+  const door = project?.doors?.find((d) => d.key === doorKey) ?? null
+  const shown = useMemo(() => withDoor(scheme, door), [scheme, door])   // what the board paints: the look plus the doors
 
   const chooseLook = useCallback((id: string | null) => {
     setLookId(id)
@@ -86,6 +90,7 @@ export default function App() {
       <TopBar
         schemes={project?.schemes ?? []}
         books={{ list: books, current: filtering ? null : activeBook, onBook: showBook }}
+        doors={{ list: project?.doors ?? [], current: door, onDoor: (d) => setDoorKey(d) }}
         lookId={scheme ? scheme.id : null}
         onLook={chooseLook}
         favs={{ ids: favIds, only: filtering, onOnly: showFavs, onToggle: toggleFav }}
@@ -105,14 +110,14 @@ export default function App() {
             <button type="button" className="btn" onClick={() => void reload()}>Try again</button>
           </div>
         )}
-        {project && <Board project={project} scheme={scheme} showOriginal={holding} onOpen={setOpenId} />}
+        {project && <Board project={project} scheme={shown} showOriginal={holding} onOpen={setOpenId} />}
       </main>
       {project && details && <Inspector project={project} scheme={scheme} edit={edit} onClose={() => setDetails(false)} />}
       {project && openId && (
         <Lightbox
           photos={groupByRoom(project.photos).flatMap(([, photos]) => photos)}
           openId={openId}
-          scheme={scheme}
+          scheme={shown}
           showOriginal={holding}
           onOpen={setOpenId}
           onClose={() => setOpenId(null)}

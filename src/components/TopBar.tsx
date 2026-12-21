@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { shareMode } from '../lib/share'
 import { OTHER_FAMILY, bookThemes, favThemes, paintCodes, favouritesText, stepTheme, stepVariant, stripOf, themeIndex, themesOf, variantLabel, type Theme } from '../lib/looks'
-import type { Scheme } from '../lib/types'
+import type { DoorColour, Scheme } from '../lib/types'
 import type { SaveState } from '../state/useProject'
 import { LookPicker, PICKER_ID } from './LookPicker'
 import './TopBar.css'
@@ -21,9 +21,17 @@ export interface Books {
   onBook: (book: string | null) => void
 }
 
+/** Door colours: one picked here paints the doors in every look (and on Original). */
+export interface Doors {
+  list: DoorColour[]
+  current: DoorColour | null
+  onDoor: (key: string | null) => void
+}
+
 interface Props {
   schemes: Scheme[]
   books: Books
+  doors: Doors
   lookId: string | null
   onLook: (id: string | null) => void
   favs: Favourites
@@ -35,7 +43,7 @@ interface Props {
   onDetails: (on: boolean) => void
 }
 
-export function TopBar({ schemes, books, lookId, onLook, favs, holding, onHold, save, onRetry, details, onDetails }: Props) {
+export function TopBar({ schemes, books, doors, lookId, onLook, favs, holding, onHold, save, onRetry, details, onDetails }: Props) {
   const ref = useRef<HTMLElement>(null)
 
   // The bar is one, two or three rows depending on the width; publish where it really ends,
@@ -53,7 +61,7 @@ export function TopBar({ schemes, books, lookId, onLook, favs, holding, onHold, 
   return (
     <header className="topbar" ref={ref} data-share={shareMode() || undefined}>
       <h1 className="topbar-name">{shareMode() ? 'House paint: pick your favourite' : 'House paint'}</h1>
-      <LookBar schemes={schemes} book={books.current} onBook={books.onBook} lookId={lookId} onLook={onLook} favs={favs} />
+      <LookBar schemes={schemes} book={books.current} onBook={books.onBook} doors={doors} lookId={lookId} onLook={onLook} favs={favs} />
       <div className="topbar-end">
         {books.list.length > 0 && (
           <select
@@ -99,7 +107,7 @@ export function TopBar({ schemes, books, lookId, onLook, favs, holding, onHold, 
   )
 }
 
-function LookBar({ schemes, book, onBook, lookId, onLook, favs }: Pick<Props, 'schemes' | 'lookId' | 'onLook' | 'favs'> & {
+function LookBar({ schemes, book, onBook, doors, lookId, onLook, favs }: Pick<Props, 'schemes' | 'lookId' | 'onLook' | 'favs' | 'doors'> & {
   book: string | null
   onBook: (book: string | null) => void
 }) {
@@ -190,6 +198,7 @@ function LookBar({ schemes, book, onBook, lookId, onLook, favs }: Pick<Props, 's
         popRef={popRef}
         favourites={favs.only ? { text: favouritesText(allThemes, favs.ids), count: favs.ids.size, onShowAll: () => favs.onOnly(false) } : null}
         book={book && !favs.only ? { name: book, onShowAll: () => onBook(null) } : null}
+        doors={doors}
       />
     </div>
   )
