@@ -23,3 +23,16 @@ describe('withDoor', () => {
     expect(s.defaults).toEqual({})
   })
 })
+
+describe('matched doors', () => {
+  const deep = { key: 'door-deep', name: 'Rock Canyon', code: '8463', hex: '#867c6d' }
+  const walls = { key: 'walls', name: 'Wall colour', code: null, hex: '', match: 'body' as const }
+  it('take the paint of the look on screen', () => {
+    expect(withDoor(look, walls)!.palette.at(-1)).toEqual({ key: 'door', name: 'B', code: '0974', hex: '#e2d6c2' })
+    expect(withDoor({ ...look, doorDeep: deep }, { ...walls, match: 'deep' })!.palette.at(-1)?.code).toBe('8463')
+  })
+  it('leave the look alone when it has nothing to match, and Original stays as photographed', () => {
+    expect(withDoor(look, { ...walls, match: 'deep' })).toBe(look)
+    expect(withDoor(null, walls)).toBeNull()
+  })
+})

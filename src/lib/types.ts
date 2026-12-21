@@ -46,12 +46,17 @@ export interface Scheme {
   defaults: Partial<Record<RegionKind, string | null>>   // kind -> palette key; null = leave as-is
   assign: Record<string, string | null>                  // surface id -> palette key; overrides defaults
   notes: string
+  doorDeep?: PaletteColour   // a real shade a few steps deeper than the body: the "deeper than the walls" door option
 }
 
 /** A door colour for the door picker: painted on the doors surface over whatever look is showing. */
 export interface DoorColour extends PaletteColour {
   note?: string   // finish advice and which looks it suits
+  match?: DoorMatch   // follows the look on screen instead of one fixed colour (then code is null and hex is '')
 }
+
+/** Which paint of the current look a matched door takes: a palette key, or the scheme's doorDeep. */
+export type DoorMatch = 'body' | 'accent' | 'ceiling' | 'deep'
 
 export interface Project {
   photos: Photo[]

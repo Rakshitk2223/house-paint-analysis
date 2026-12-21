@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { OTHER_FAMILY, paintsOf, stripOf, variantLabel, type Theme } from '../lib/looks'
 import type { Doors } from './TopBar'
+import { doorPaint } from '../lib/doors'
 import './LookPicker.css'
 
 export const PICKER_ID = 'look-picker'
@@ -158,13 +159,16 @@ function DoorPicker({ doors }: { doors: Doors }) {
           <span className="door-chip door-chip-none" aria-hidden="true" />
           <span className="door-name">As now</span>
         </button>
-        {list.map((d) => (
-          <button key={d.key} type="button" className="door-pick" aria-pressed={current?.key === d.key} title={d.note} onClick={() => onDoor(d.key)}>
-            <span className="door-chip" aria-hidden="true" style={{ background: d.hex }} />
-            <span className="door-name">{d.name.replace(/ \(.*\)$/, '')}</span>
-            <span className="door-code">{d.code}</span>
-          </button>
-        ))}
+        {list.map((d) => {
+          const c = doorPaint(doors.scheme, d)   // a matched door shows the paint it takes in this look
+          return (
+            <button key={d.key} type="button" className="door-pick" aria-pressed={current?.key === d.key} title={d.note} onClick={() => onDoor(d.key)}>
+              <span className={c ? 'door-chip' : 'door-chip door-chip-none'} aria-hidden="true" style={c ? { background: c.hex } : undefined} />
+              <span className="door-name">{d.match ? d.name : d.name.replace(/ \(.*\)$/, '')}</span>
+              <span className="door-code">{c?.code}</span>
+            </button>
+          )
+        })}
       </div>
       {current?.note && <p className="doors-note">{current.note}</p>}
     </fieldset>

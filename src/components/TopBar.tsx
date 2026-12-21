@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { shareMode } from '../lib/share'
 import { OTHER_FAMILY, bookThemes, favThemes, paintCodes, favouritesText, stepTheme, stepVariant, stripOf, themeIndex, themesOf, variantLabel, type Theme } from '../lib/looks'
 import type { DoorColour, Scheme } from '../lib/types'
+import { doorLabel } from '../lib/doors'
 import type { SaveState } from '../state/useProject'
 import { LookPicker, PICKER_ID } from './LookPicker'
 import './TopBar.css'
@@ -25,6 +26,7 @@ export interface Books {
 export interface Doors {
   list: DoorColour[]
   current: DoorColour | null
+  scheme: Scheme | null   // the look on screen: matched doors take their colour from it
   onDoor: (key: string | null) => void
 }
 
@@ -79,12 +81,12 @@ export function TopBar({ schemes, books, doors, lookId, onLook, favs, holding, o
           <select
             className="btn door-filter"
             aria-label="Door colour"
-            title={doors.current?.note ?? 'Paint the doors in one of the dark enamel colours, over any look'}
+            title={doors.current?.note ?? 'Paint the doors: matched to the look, or one fixed colour'}
             value={doors.current?.key ?? ''}
             onChange={(e) => doors.onDoor(e.target.value || null)}
           >
             <option value="">Doors: as now</option>
-            {doors.list.map((d) => <option key={d.key} value={d.key}>{`Doors: ${d.name.replace(/ \(.*\)$/, '')} ${d.code ?? ''}`}</option>)}
+            {doors.list.map((d) => <option key={d.key} value={d.key}>{`Doors: ${doorLabel(d, doors.scheme)}`}</option>)}
           </select>
         )}
         <button

@@ -197,9 +197,16 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   no swatch, collection palettes empty); the official PDFs give print CMYK only. His card prints Mysore Ivory as SA04.
 - ✅ Doors (2026-12-21): prep never labelled doors (ADE "door" → 0). `data/design/doors.py` (prep venv) added one region per
   photo from Mask2Former door/screen-door pixels (kind cabinet, `doors-and-frames`; label backups `*.before-doors.png`;
-  dining-1 #31 is the glass balcony door: in no surface, never painted). `project.json.doors` (written by apply3 `DOORS`): greys only, his ask after seeing browns/navy ("dont show me red, green"):
-  Dove Plume-N K109, Sleigh Bells 8295, Brushed Steel-N K112, Thunder Cloud 8261, Raven Song 8253 (all chroma < 1.5). The top bar's "Doors" menu (and the picker's chips) paint them over any look, Original too (`src/lib/doors.ts`
+  dining-1 #31 is the glass balcony door: in no surface, never painted). `project.json.doors` (apply3 `MATCHED`, v3): he disliked browns, navy and a grey ladder, so doors follow the look:
+  `match` = body / accent / ceiling / deep (the scheme's `doorDeep`, a real AP shade in the body's hue ~25-35 L* darker), plus Raven
+  Song 8253 (the one fixed colour he accepted). `doorPaint` in `src/lib/doors.ts` resolves a matched door against the look on screen. The top bar's "Doors" menu (and the picker's chips) paint them over any look, Original too (`src/lib/doors.ts`
   `withDoor`; choice in localStorage). Solid colour only: no wood grain.
+- ✅ Semi-finalists (2026-12-21): only 5 themes on the site (`SEMI` in schemes3.py; all else in `data/backup-looks-v19.json`):
+  Coromandel Indigo & Basra Pearl, River Stone & Sands of Time, Sepoy Green & Sands of Time, Sands of Time & Wild Mushroom,
+  Sleigh Bells & Enlighten. Each gets wall combos (`COMBOS`): Bold accents (default, his pick, id kept so hearts survive),
+  Bold + coloured beams, 4 accent walls + coloured beams, 4 accent walls, Light walls + coloured beams, Living room drenched,
+  Swapped (only when the accent is L* ≥ 50). "Beams" = hall/dining/bedroom/study-beams. Beams in the body colour was tried
+  and dropped (rendered the same as Bold). 32 looks.
 - ⏳ Next: he picks finalists, then prune the rest. Hole-fill was dropped: the "pockets" were glare and real objects.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the

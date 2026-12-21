@@ -90,7 +90,7 @@ export default function App() {
       <TopBar
         schemes={project?.schemes ?? []}
         books={{ list: books, current: filtering ? null : activeBook, onBook: showBook }}
-        doors={{ list: project?.doors ?? [], current: door, onDoor: (d) => setDoorKey(d) }}
+        doors={{ list: project?.doors ?? [], current: door, scheme, onDoor: (d) => setDoorKey(d) }}
         lookId={scheme ? scheme.id : null}
         onLook={chooseLook}
         favs={{ ids: favIds, only: filtering, onOnly: showFavs, onToggle: toggleFav }}
