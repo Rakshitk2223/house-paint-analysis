@@ -197,10 +197,9 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   no swatch, collection palettes empty); the official PDFs give print CMYK only. His card prints Mysore Ivory as SA04.
 - ✅ Doors (2026-12-21): prep never labelled doors (ADE "door" → 0). `data/design/doors.py` (prep venv) added one region per
   photo from Mask2Former door/screen-door pixels (kind cabinet, `doors-and-frames`; label backups `*.before-doors.png`;
-  dining-1 #31 is the glass balcony door: in no surface, never painted). `project.json.doors` (written by apply3 `DOORS`): 7 dark
-  enamel colours with real codes (Black, Raven Song 8253, Otter Brown-N 9582, Caffeine 8653, Walnut Bark-N 9932, Cedar Bark-N K194,
-  Coromandel Indigo SA35 approx.). The picker head's "Doors" chips paint them over any look, Original too (`src/lib/doors.ts`
-  `withDoor`; choice in localStorage). Black shows as #1c1c1c (a #000 target paints a flat hole). Solid colour only: no wood grain.
+  dining-1 #31 is the glass balcony door: in no surface, never painted). `project.json.doors` (written by apply3 `DOORS`): greys only, his ask after seeing browns/navy ("dont show me red, green"):
+  Dove Plume-N K109, Sleigh Bells 8295, Brushed Steel-N K112, Thunder Cloud 8261, Raven Song 8253 (all chroma < 1.5). The top bar's "Doors" menu (and the picker's chips) paint them over any look, Original too (`src/lib/doors.ts`
+  `withDoor`; choice in localStorage). Solid colour only: no wood grain.
 - ⏳ Next: he picks finalists, then prune the rest. Hole-fill was dropped: the "pockets" were glare and real objects.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the

@@ -147,7 +147,7 @@ export function favouritesText(themes: Theme[], ids: ReadonlySet<string>): strin
   return favThemes(themes, ids).flatMap((t) => t.variants.map((s) => {
     const paints = s.palette.filter((c, i, all) => !c.key.startsWith('custom-') && all.findIndex((x) => x.hex.toLowerCase() === c.hex.toLowerCase()) === i)
     const codes = paints.map((c) => c.code).filter(Boolean)
-    const name = t.name === OTHER_FAMILY ? s.name : `${t.name} – ${variantLabel(s)}`
+    const name = t.name === OTHER_FAMILY ? s.name : `${t.name}, variant "${variantLabel(s)}"`
     return `${name}: ${paints.map((c) => c.name || c.hex.toUpperCase()).join(' / ')}${codes.length ? ` (${codes.join(', ')})` : ''}`
   })).join('\n')
 }

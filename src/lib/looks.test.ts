@@ -145,7 +145,7 @@ describe('favourites', () => {
         { key: 'custom-x', name: '', code: null, hex: '#123456' },          // a one-off override: left out
       ],
     }])
-    expect(favouritesText(named, new Set(['o-std']))).toBe('Oxblood & Oat – Standard: Warmstone / Fizzy Cola-N (0N02, 9987)')
+    expect(favouritesText(named, new Set(['o-std']))).toBe('Oxblood & Oat, variant "Standard": Warmstone / Fizzy Cola-N (0N02, 9987)')
   })
 })
 
