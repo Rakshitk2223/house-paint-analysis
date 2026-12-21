@@ -75,6 +75,18 @@ export function TopBar({ schemes, books, doors, lookId, onLook, favs, holding, o
             {books.list.map((b) => <option key={b} value={b}>{b}</option>)}
           </select>
         )}
+        {doors.list.length > 0 && (
+          <select
+            className="btn door-filter"
+            aria-label="Door colour"
+            title={doors.current?.note ?? 'Paint the doors in one of the dark enamel colours, over any look'}
+            value={doors.current?.key ?? ''}
+            onChange={(e) => doors.onDoor(e.target.value || null)}
+          >
+            <option value="">Doors: as now</option>
+            {doors.list.map((d) => <option key={d.key} value={d.key}>{`Doors: ${d.name.replace(/ \(.*\)$/, '')} ${d.code ?? ''}`}</option>)}
+          </select>
+        )}
         <button
           type="button"
           className="btn fav-filter"
@@ -91,6 +103,7 @@ export function TopBar({ schemes, books, doors, lookId, onLook, favs, holding, o
             </>
           )}
         </button>
+        {favs.only && <CopyFavourites text={favouritesText(themesOf(schemes), favs.ids)} />}
         <BeforeButton holding={holding} onHold={onHold} disabled={lookId === null} />
         <button
           type="button"
@@ -306,4 +319,24 @@ function SaveStatus({ save, onRetry }: { save: SaveState; onRetry: () => void })
   }
   const label = { saved: 'Saved', pending: 'Unsaved changes', saving: 'Saving…' }[save.kind]
   return <div className="save" role="status" aria-live="polite">{label}</div>
+}
+
+/** Copies the favourites (theme, variant, shade names and codes) to paste into a chat. If the browser refuses, the theme
+ *  picker opens: its head shows the same list in a box to copy by hand. */
+function CopyFavourites({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const t = setTimeout(() => setCopied(false), 2500)
+    return () => clearTimeout(t)
+  }, [copied])
+  const copy = () => navigator.clipboard.writeText(text).then(
+    () => setCopied(true),
+    () => document.getElementById(PICKER_ID)?.showPopover(),
+  )
+  return (
+    <button type="button" className="btn copy-favs" onClick={() => void copy()} title="Copy your favourites with their shade codes, to paste in a message">
+      <span aria-live="polite">{copied ? 'Copied' : 'Copy list'}</span>
+    </button>
+  )
 }

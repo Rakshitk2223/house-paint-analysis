@@ -228,8 +228,8 @@
 }
 
 /* Narrower than the one-row header needs: row 1 = wordmark and actions, row 2 = Original · ‹ · look (fills) · › · count.
-   The shade-card filter adds ~200px to the actions, so with it the bar goes two-row below 1800px instead of 1200px. */
-@media (max-width: 1800px) {
+   The shade-card and door menus add ~400px to the actions, so with them the bar goes two-row below 2400px instead of 1200px. */
+@media (min-width: 901px) and (max-width: 2400px) {   /* phones keep their own three-row layout below */
   .topbar:has(.book-filter) {
     grid-template-columns: auto auto minmax(0, 1fr) auto auto;
     grid-template-areas:
@@ -292,4 +292,10 @@
 .book-filter:has(option:checked:not([value=''])) { background: var(--accent); color: var(--accent-contrast); }
 @media (max-width: 900px) {
   .book-filter { max-inline-size: calc(var(--space-9) * 1.5); }
+}
+.door-filter { max-inline-size: calc(var(--space-9) * 2.5); text-overflow: ellipsis; cursor: pointer; }
+.door-filter:has(option:checked:not([value=''])) { background: var(--accent); color: var(--accent-contrast); }
+@media (max-width: 900px) {
+  .topbar-end { flex-wrap: wrap; row-gap: var(--space-1); }   /* card, doors, favourites, before, details: two lines on a phone */
+  .door-filter { max-inline-size: calc(var(--space-9) * 1.5); }
 }
