@@ -206,7 +206,9 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   Sleigh Bells & Enlighten. Each gets wall combos (`COMBOS`): Bold accents (default, his pick, id kept so hearts survive),
   Bold + coloured beams, 4 accent walls + coloured beams, 4 accent walls, Light walls + coloured beams, Living room drenched,
   Swapped (only when the accent is L* ≥ 50). "Beams" = hall/dining/bedroom/study-beams. Beams in the body colour was tried
-  and dropped (rendered the same as Bold). 32 looks.
+  and dropped (rendered the same as Bold). Plus 2 darker greys he asked for (not in his cards, own card entry "Darker greys" in
+  cards.json): Dark Shadow 8294 and Carbon Copy 8293, the next chips down Sleigh Bells' strip (8296 > 8295 > 8294 > 8293), on Enlighten.
+  7 themes, 44 looks. Previous cards.json: `cards-v4.json`.
 - ⏳ Next: he picks finalists, then prune the rest. Hole-fill was dropped: the "pockets" were glare and real objects.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
