@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type RefObject } from 'react'
-import { OTHER_FAMILY, stripOf, variantLabel, type Theme } from '../lib/looks'
+import { OTHER_FAMILY, paintsOf, stripOf, variantLabel, type Theme } from '../lib/looks'
 import './LookPicker.css'
 
 export const PICKER_ID = 'look-picker'
@@ -83,6 +83,15 @@ export function LookPicker({ themes, lookId, onLook, popRef, favourites, book }:
                 <span className="theme-name">{name}</span>
                 <span className="theme-meta">{many ? `${t.variants.length} variants` : variantLabel(t.main)}</span>
               </button>
+              <ul className="theme-paints" aria-label={`Paints in ${name}`}>
+                {paintsOf(t).map((c) => (
+                  <li key={c.code ?? c.hex}>
+                    <span className="theme-paint-chip" aria-hidden="true" style={{ background: c.hex }} />
+                    <span className="theme-paint-name">{c.name}</span>
+                    <span className="theme-paint-code">{c.code ?? 'no code'}</span>
+                  </li>
+                ))}
+              </ul>
               {many && (
                 <div className="theme-variants" role="group" aria-label={`Variants of ${name}`}>
                   {t.variants.map((s) => (

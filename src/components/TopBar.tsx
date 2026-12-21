@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { shareMode } from '../lib/share'
-import { OTHER_FAMILY, bookThemes, favThemes, favouritesText, stepTheme, stepVariant, stripOf, themeIndex, themesOf, variantLabel, type Theme } from '../lib/looks'
+import { OTHER_FAMILY, bookThemes, favThemes, paintCodes, favouritesText, stepTheme, stepVariant, stripOf, themeIndex, themesOf, variantLabel, type Theme } from '../lib/looks'
 import type { Scheme } from '../lib/types'
 import type { SaveState } from '../state/useProject'
 import { LookPicker, PICKER_ID } from './LookPicker'
@@ -165,7 +165,7 @@ function LookBar({ schemes, book, onBook, lookId, onLook, favs }: Pick<Props, 's
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-pressed={scheme !== null}
-        title={scheme ? `${scheme.name}\nClick to see every theme` : 'Click to see every theme'}
+        title={scheme ? `${scheme.name}\n${paintCodes(scheme)}\nClick to see every theme` : 'Click to see every theme'}
       >
         <span className="look-chip" aria-hidden="true">
           {scheme && stripOf(scheme).map((hex) => <span key={hex} style={{ background: hex }} />)}

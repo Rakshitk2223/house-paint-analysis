@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { OTHER_FAMILY, bookThemes, booksOf, favThemes, favouritesText, memoOf, nextFavourite, resolveFavs, resolveLook, shortName, stepTheme, stepVariant, stripOf, themesOf, variantLabel } from './looks'
+import { OTHER_FAMILY, bookThemes, booksOf, paintCodes, paintsOf, favThemes, favouritesText, memoOf, nextFavourite, resolveFavs, resolveLook, shortName, stepTheme, stepVariant, stripOf, themesOf, variantLabel } from './looks'
 import type { Scheme } from './types'
 
 const look = (id: string, family?: string, variant?: string, isDefault?: boolean, hexes = ['#aaaaaa']): Scheme => ({
@@ -161,5 +161,18 @@ describe('booksOf / bookThemes', () => {
     const t = bookThemes(themesOf(withBooks), 'AP Royale card')
     expect(t.map((x) => [x.name, x.variants.map((s) => s.id)])).toEqual([['Royale Calm', ['rc-std', 'rc-bold']]])
     expect(bookThemes(themesOf(withBooks), 'Berger card').map((x) => x.name)).toEqual(['Berger Sky'])
+  })
+})
+
+describe('paintsOf / paintCodes', () => {
+  const p = (key: string, name: string, code: string | null, hex: string) => ({ key, name, code, hex })
+  const std: Scheme = { ...look('i-std', 'Indigo', 'Standard', true), palette: [p('body', 'Basra Pearl', '0974', '#e2d6c2'), p('accent', 'Coromandel Indigo', 'SA35', '#363955'), p('ceiling', 'Morning Glory', '0765', '#f1ece2')] }
+  const tri: Scheme = { ...look('i-tri', 'Indigo', 'Tri-tone'), palette: [...std.palette, p('bed', 'Ethnic Brown', '8589', '#a16646'), p('custom-x', '', null, '#123456')] }
+  const wrap: Scheme = { ...look('i-cup', 'Indigo', '+ cupboards'), palette: [...std.palette, p('lower-wrap', 'Ink (vinyl)', null, '#2f4254')] }
+  it('lists each paint once across the variants, with no vinyl or one-off colours', () => {
+    expect(paintsOf(themesOf([std, tri, wrap])[0]).map((c) => c.code)).toEqual(['0974', 'SA35', '0765', '8589'])
+  })
+  it('spells a look as name + code', () => {
+    expect(paintCodes(std)).toBe('Basra Pearl 0974 / Coromandel Indigo SA35 / Morning Glory 0765')
   })
 })

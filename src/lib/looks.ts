@@ -1,4 +1,4 @@
-import type { Scheme } from './types'
+import type { PaletteColour, Scheme } from './types'
 
 /** Looks written before families existed are grouped here, after every named family. */
 export const OTHER_FAMILY = 'Other'
@@ -88,6 +88,22 @@ export function shortName(s: Scheme) {
   if (!s.name.startsWith(family)) return s.name
   return s.name.slice(family.length).replace(/^[\s–—:,-]+/, '') || s.name
 }
+
+/** Every paint a theme uses across its variants (wall colours with their codes), once each, in first-seen order.
+ *  Vinyl wraps (no code) and one-off custom colours are left out: this is the list to read codes from. */
+export function paintsOf(t: Theme): PaletteColour[] {
+  const seen = new Map<string, PaletteColour>()
+  for (const s of t.variants) for (const c of s.palette) {
+    if (c.key.startsWith('custom-') || c.key.endsWith('-wrap')) continue
+    const id = c.code ?? c.hex.toLowerCase()
+    if (!seen.has(id)) seen.set(id, c)
+  }
+  return [...seen.values()]
+}
+
+/** "Basra Pearl-N 0974 / Coromandel Indigo SA35 / …" for a look: its paints, each with its code. */
+export const paintCodes = (s: Scheme) =>
+  s.palette.filter((c) => !c.key.startsWith('custom-') && !c.key.endsWith('-wrap')).map((c) => (c.code ? `${c.name} ${c.code}` : c.name)).join(' / ')
 
 /** Shade cards the looks were built from, in the order they first appear (newest card first in project.json). */
 export const booksOf = (schemes: Scheme[]) => [...new Set(schemes.flatMap((s) => (s.book?.trim() ? [s.book.trim()] : [])))]
