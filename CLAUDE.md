@@ -182,8 +182,12 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   PDF codes are missing), so a card code can come back "not in the catalogue": never guess it. `info` accepts loose typing
   (w212, "np n 1817 p", a bare 1817 if unique); Nerolac 02585 ≠ 2585.
 - ✅ His shade cards (2026-12-21): Royale + Apcolite, read from his photos, all codes catalogue-checked. He disliked the first 6
-  (`data/design/cards-v1-rejected.json`) and asked for calm browns / greys / dark greys: now 8 themes / 24 looks in
-  `data/design/cards.json`, all grey-brown. The books' darkest grey is Sleigh Bells 8295 (Apcolite), darkest brown Ethnic Brown
+  (`data/design/cards-v1-rejected.json`), then said grey-brown was only a hint: "find the best for the furniture". Now 9 themes /
+  27 looks in `data/design/cards.json`, best first: 5 Sabyasachi accents (Coromandel Indigo SA35 = designer's pick, River Stone,
+  Betal Leaf, Sepoy Green, Crumbed Nutmeg) + 4 kept from the grey-brown set (`cards-v2-greybrown.json`). Sabyasachi hex is an
+  APPROXIMATION he approved: sampled from AP's official Royale shade-card PDF (pdftoppm render), corrected by a linear-RGB fit to
+  73 known shades on the same pages (median ΔE76 1.4, p90 4.8; darks kept raw: only 3 dark calibration shades), shown as
+  "(approx.)" with a note in every look. The books' darkest grey is Sleigh Bells 8295 (Apcolite), darkest brown Ethnic Brown
   8589 (Royale). Reads wrong on his photos: Confetti, Whispering Smoke (white), Dusty Trail (orange), Waikiki (too bright), Tree
   of Life (mint). Every card shade but 0997 is machine-tinted, so the shop's tinter can likely make any AP code (ask the shop). Looks before this:
   `data/backup-looks-v18.json`. Sabyasachi (SA##) / Shvet (SV##) and 0997/0908 have NO hex on asianpaints.com (shade API 500,
