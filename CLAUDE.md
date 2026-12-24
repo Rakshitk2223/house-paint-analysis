@@ -222,8 +222,10 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 - ✅ 6 more photos (2026-12-24, 14 in total): bedroom2-1/2, bath-1/2, balcony-1/2 (utility balcony). ADE called tiles, mop and grille
   "wall", so `data/design/rooms2.py` rebuilds their regions: lime-green paint = paint, balcony outlines traced by hand; raw prep
   labels in `data/backup-labels/*.as-prepped.png`. A `--redo` on these throws that away. Only bedroom2-2 and bath-1 have a door region.
-- ✅ 4 variants of the final layout, one room each (2026-12-24, `ROOM_VARIANTS` in schemes3.py): bathrooms Nutmeg / Carbon Copy,
-  utility balcony all Carbon Copy / only `balcony-end-walls` (the two narrow ends) Carbon Copy. Before: `backup-looks-v24.json`.
+- ✅ 3 variants of the final layout, one room each (2026-12-24, `ROOM_VARIANTS` in schemes3.py): bathrooms Nutmeg / Carbon Copy,
+  balcony 2 all Carbon Copy (he removed "narrow end walls only"; `backup-looks-v25.json` has it).
+- ✅ His room names and photo order (`ROOMS` in apply3.py): First room, Second room, Hall (dining + kitchen included), Balcony 1 (study /
+  gaming room), Balcony 2 (utility), Bathroom 1, Bathroom 2. Photo and surface ids are unchanged.
 - ⏳ Next: he picks a bathroom and a balcony option; merge them into the final look, then sample pots on the real walls.
 - ✅ GitHub: public repo `Rakshitk2223/house-paint-analysis`, `data/` stays out of it. Pushes still need his OK.
 
