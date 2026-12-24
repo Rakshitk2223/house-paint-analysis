@@ -210,11 +210,13 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   cards.json): Dark Shadow 8294 and Carbon Copy 8293, the next chips down Sleigh Bells' strip (8296 > 8295 > 8294 > 8293), on Enlighten.
   7 themes, 44 looks. Previous cards.json: `cards-v4.json`.
 - ✅ His own layout (2026-12-24): "Your design – Your layout" (`own_look` in schemes3.py), listed first and opens by default.
-  Carbon Copy 8293 on hall-tv-wall, hall-entry-wall, dining-curtain-wall, hall-beams, dining-beams; Crumbed Nutmeg SA14 (approx.)
+  Carbon Copy 8293 on hall-tv-wall, hall-entry-wall, dining-curtain-wall, hall-beams, dining-beams; Crushed Nutmeg SA14 (approx., hex #453935 from his photo of the chip, white-balanced on the card label; the PDF
+  estimate #66504f read too light and pink)
   on bedroom-window-wall + bedroom-beams; Carbon Copy also on study-end-wall + study-beams (he calls the study "the balcony"); Sands of Time
   4202 everywhere else; ceiling Morning Glory 0765. hall-2 #13 is the passage ceiling behind the beam: out of `hall-beams`, white.
-  + "Designer's tweak" (hall/dining beams white, entry wall Sands) + 4 study "gaming room" variants (`GAMING`: all Carbon Copy white ceiling = designer pick, + ceiling (`study-ceiling`
-  surface), reversed, all light).  Own card-menu entry "Your design" (`book`). The 7 semi-finalist themes stay after it. Looks before: `data/backup-looks-v20.json`. 45 looks.
+  Variants (2026-12-24): "Your layout + my fixes" (hall/dining beams white, entry wall Sands), "Fixes + dark dining side wall"
+  (hall-bedroom-door-wall Carbon Copy: one plane with the bedroom door and single sofa), and 4 "Fixes + gaming room" study options
+  (`GAMING`; all Carbon Copy + white ceiling = designer pick; cave uses the `study-ceiling` surface).  Own card-menu entry "Your design" (`book`). The 7 semi-finalist themes stay after it. Looks before: `data/backup-looks-v20.json`. 45 looks.
 - ⏳ Next: he picks finalists, then prune the rest. Hole-fill was dropped: the "pockets" were glare and real objects.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
