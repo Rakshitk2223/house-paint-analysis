@@ -209,10 +209,11 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   and dropped (rendered the same as Bold). Plus 2 darker greys he asked for (not in his cards, own card entry "Darker greys" in
   cards.json): Dark Shadow 8294 and Carbon Copy 8293, the next chips down Sleigh Bells' strip (8296 > 8295 > 8294 > 8293), on Enlighten.
   7 themes, 44 looks. Previous cards.json: `cards-v4.json`.
-- ✅ FINAL (2026-12-24, his decision): one look only, "Your design – Final layout" (id `own-carbon-sands-nutmeg-dark-kitchen`,
+- ✅ FINAL (2026-12-24, his decision): default look "Your design – Final layout" (id `own-carbon-sands-nutmeg-dark-kitchen`,
   `own_look` + `own_looks` in schemes3.py). Carbon Copy 8293: hall-tv-wall, hall-entry-wall, dining-curtain-wall,
   hall/dining/kitchen/study-beams, study-end-wall, study-walls (the gaming room; he calls it "the balcony"), kitchen-window-wall,
-  kitchen-pier, kitchen-cabinet-strip. Crushed Nutmeg SA14: bedroom-window-wall, bedroom-beams, bedroom2-window-wall, bedroom2-beams.
+  kitchen-pier, kitchen-cabinet-strip. Crushed Nutmeg SA14: bedroom-window-wall, bedroom-beams, bedroom2-bed-wall,
+  bedroom2-beams, bedroom2-loft-soffit (his rule for that room: dark green today = Nutmeg, light green = Sands).
   Sands of Time 4202: every other wall, bathrooms and utility balcony included. All ceilings Morning Glory 0765.
   SA14's hex #453935 is approximate, from his photo of the chip (the PDF estimate #66504f read too light and pink).
   Regions: dining-1 #32 = cabinet-wall side of the kitchen corner; dining-1 #2 + dining-2 #39 = strip above the upper cupboards;
@@ -221,7 +222,9 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 - ✅ 6 more photos (2026-12-24, 14 in total): bedroom2-1/2, bath-1/2, balcony-1/2 (utility balcony). ADE called tiles, mop and grille
   "wall", so `data/design/rooms2.py` rebuilds their regions: lime-green paint = paint, balcony outlines traced by hand; raw prep
   labels in `data/backup-labels/*.as-prepped.png`. A `--redo` on these throws that away. Only bedroom2-2 and bath-1 have a door region.
-- ⏳ Next: his check of the new rooms, then sample pots on the real walls.
+- ✅ 4 variants of the final layout, one room each (2026-12-24, `ROOM_VARIANTS` in schemes3.py): bathrooms Nutmeg / Carbon Copy,
+  utility balcony all Carbon Copy / only `balcony-end-walls` (the two narrow ends) Carbon Copy. Before: `backup-looks-v24.json`.
+- ⏳ Next: he picks a bathroom and a balcony option; merge them into the final look, then sample pots on the real walls.
 - ✅ GitHub: public repo `Rakshitk2223/house-paint-analysis`, `data/` stays out of it. Pushes still need his OK.
 
 ## Gotchas
