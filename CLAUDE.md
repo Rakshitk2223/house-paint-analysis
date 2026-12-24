@@ -209,6 +209,10 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   and dropped (rendered the same as Bold). Plus 2 darker greys he asked for (not in his cards, own card entry "Darker greys" in
   cards.json): Dark Shadow 8294 and Carbon Copy 8293, the next chips down Sleigh Bells' strip (8296 > 8295 > 8294 > 8293), on Enlighten.
   7 themes, 44 looks. Previous cards.json: `cards-v4.json`.
+- ✅ His own layout (2026-12-24): "Your design – Your layout" (`own_look` in schemes3.py), listed first and opens by default.
+  Carbon Copy 8293 on hall-tv-wall, hall-entry-wall, dining-curtain-wall, hall-beams, dining-beams; Crumbed Nutmeg SA14 (approx.)
+  on bedroom-window-wall + bedroom-beams; Sands of Time 4202 everywhere else (study included); ceiling Morning Glory 0765.
+  The 7 semi-finalist themes stay after it. Looks before: `data/backup-looks-v20.json`. 45 looks.
 - ⏳ Next: he picks finalists, then prune the rest. Hole-fill was dropped: the "pockets" were glare and real objects.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
