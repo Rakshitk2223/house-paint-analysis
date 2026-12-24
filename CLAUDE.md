@@ -211,7 +211,7 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   7 themes, 44 looks. Previous cards.json: `cards-v4.json`.
 - ✅ His own layout (2026-12-24): "Your design – Your layout" (`own_look` in schemes3.py), listed first and opens by default.
   Carbon Copy 8293 on hall-tv-wall, hall-entry-wall, dining-curtain-wall, hall-beams, dining-beams; Crumbed Nutmeg SA14 (approx.)
-  on bedroom-window-wall + bedroom-beams; Carbon Copy also on study-end-wall (he calls the study "the balcony"); Sands of Time
+  on bedroom-window-wall + bedroom-beams; Carbon Copy also on study-end-wall + study-beams (he calls the study "the balcony"); Sands of Time
   4202 everywhere else; ceiling Morning Glory 0765. hall-2 #13 is the passage ceiling behind the beam: out of `hall-beams`, white.
   Own card-menu entry "Your design" (`book`). The 7 semi-finalist themes stay after it. Looks before: `data/backup-looks-v20.json`. 45 looks.
 - ⏳ Next: he picks finalists, then prune the rest. Hole-fill was dropped: the "pockets" were glare and real objects.
