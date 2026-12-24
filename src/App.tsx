@@ -12,7 +12,7 @@ import './App.css'
 
 export default function App() {
   const { load, save, edit, retry, reload } = useProject()
-  const [lookId, setLookId] = useLocalState<string | null>('look', null)
+  const [savedLook, setLookId] = useLocalState<string | null>('look', '')   // '' = never chosen: opens on the first theme; null = Original
   const [memo, setMemo] = useLocalState<LookMemo | null>('look-memo', null)   // theme + variant, in case the id changes
   const [details, setDetails] = useLocalState('details', false)
   const [favs, setFavs] = useLocalState<Fav[]>('favourites', [])   // per device: the shared copy has no backend
@@ -23,6 +23,8 @@ export default function App() {
   const [openId, setOpenId] = useState<string | null>(null)
 
   const project = load.kind === 'ready' ? load.project : null
+  // Resolved while rendering, not in an effect: a look that was renamed or removed must never flash Original first.
+  const lookId = project ? resolveLook(project.schemes, savedLook, memo) : savedLook
   const scheme = project?.schemes.find((s) => s.id === lookId) ?? null
   const door = project?.doors?.find((d) => d.key === doorKey) ?? null
   const shown = useMemo(() => withDoor(scheme, door), [scheme, door])   // what the board paints: the look plus the doors
@@ -33,12 +35,10 @@ export default function App() {
     if (s) setMemo(memoOf(s))
   }, [project, setLookId, setMemo])
 
-  // A remembered look that no longer exists is found again by theme + variant, else theme 1's main variant.
+  // Remember what a gone look resolved to (same theme + variant, else theme 1's main variant).
   useEffect(() => {
-    if (!project) return
-    const id = resolveLook(project.schemes, lookId, memo)
-    if (id !== lookId) setLookId(id)
-  }, [project, lookId, memo, setLookId])
+    if (project && lookId !== savedLook) setLookId(lookId)
+  }, [project, lookId, savedLook, setLookId])
 
   // Favourites saved against older looks: remapped by theme + variant if renamed, dropped if gone.
   useEffect(() => {
@@ -110,13 +110,14 @@ export default function App() {
             <button type="button" className="btn" onClick={() => void reload()}>Try again</button>
           </div>
         )}
-        {project && <Board project={project} scheme={shown} showOriginal={holding} onOpen={setOpenId} />}
+        {project && <Board project={project} scheme={shown} door={door} showOriginal={holding} onOpen={setOpenId} />}
       </main>
       {project && details && <Inspector project={project} scheme={scheme} edit={edit} onClose={() => setDetails(false)} />}
       {project && openId && (
         <Lightbox
           photos={groupByRoom(project.photos).flatMap(([, photos]) => photos)}
           openId={openId}
+          baked={project.baked}
           scheme={shown}
           showOriginal={holding}
           onOpen={setOpenId}

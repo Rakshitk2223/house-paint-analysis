@@ -11,3 +11,9 @@ export function groupByRoom(photos: Photo[]) {
   }
   return [...rooms]
 }
+
+/** The photo's caption under its room heading: "Hall – kitchen and fridge" reads "Kitchen and fridge". */
+export function captionOf(p: Photo) {
+  const rest = p.title.startsWith(`${p.room} – `) ? p.title.slice(p.room.length + 3) : p.title
+  return rest.charAt(0).toUpperCase() + rest.slice(1)
+}

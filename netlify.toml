@@ -12,3 +12,14 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow, noarchive"
     Referrer-Policy = "no-referrer"
+
+# Names carry a content hash, so a returning visitor's browser reuses them without asking. "private": only the browser may
+# keep them, never a shared cache, because they sit behind the password.
+[[headers]]
+  for = "/data/baked/*"
+  [headers.values]
+    Cache-Control = "private, max-age=31536000, immutable"
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "private, max-age=31536000, immutable"

@@ -63,4 +63,5 @@ export interface Project {
   doors?: DoorColour[]
   surfaces?: Surface[]
   schemes: Scheme[]
+  baked?: Record<string, string>   // shared copy only: finished images by paint combination (lib/baked.ts)
 }

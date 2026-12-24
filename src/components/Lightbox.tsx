@@ -3,6 +3,7 @@ import { BRUSH_SIZES, type Tool } from '../lib/brush'
 import type { Photo, Scheme } from '../lib/types'
 import { useLabelFix, type LabelFix } from '../state/useLabelFix'
 import { FixStage } from './FixStage'
+import type { Baked } from '../lib/baked'
 import { shareMode } from '../lib/share'
 import { PaintedPhoto } from './PaintedPhoto'
 import './Lightbox.css'
@@ -13,6 +14,7 @@ const FULL_SIDE = 1800
 interface Props {
   photos: Photo[]            // in board order, for previous / next
   openId: string
+  baked?: Baked
   scheme: Scheme | null
   showOriginal: boolean
   onOpen: (id: string) => void
@@ -23,7 +25,7 @@ interface Props {
  * One photo, large. Compare: a draggable split between as photographed (left) and painted (right).
  * Fix: brush areas the detector got wrong, kept as photographed or painted, saved to the region map.
  */
-export function Lightbox({ photos, openId, scheme, showOriginal, onOpen, onClose }: Props) {
+export function Lightbox({ photos, openId, baked, scheme, showOriginal, onOpen, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [split, setSplit] = useState(50)
   const [fixing, setFixing] = useState(false)
@@ -154,6 +156,8 @@ export function Lightbox({ photos, openId, scheme, showOriginal, onOpen, onClose
               photo={photo}
               scheme={scheme}
               maxSide={FULL_SIDE}
+              baked={baked}
+              sharpen
               showOriginal={showOriginal}
               split={comparing ? split : 0}
               eager

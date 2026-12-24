@@ -13,7 +13,8 @@
   width: 100%;
   height: 100%;
 }
-.painted > canvas[hidden] { display: none; }
+.painted > canvas[hidden],
+.painted > img[hidden] { display: none; }
 
 .painted-note {
   position: absolute;

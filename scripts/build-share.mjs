@@ -1,9 +1,14 @@
 // npm run build:share — the read-only family copy in dist/: the app built with VITE_SHARE=1, plus ONLY
-// data/project.json and the photos and labels it lists. Never previews, backups, design files or `house wal/`.
+// data/project.json, the photos and labels it lists, and those photos already painted in every look (dist/data/baked/),
+// so visitors' browsers don't have to. Never previews, backups, design files or `house wal/`.
 // Fails if any photo carries GPS (EXIF or XMP) or any label carries EXIF, so a location can't leak.
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import { join, resolve } from 'node:path'
+import sharp from 'sharp'
+import { runnerImport } from 'vite'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const DATA = resolve(process.env.HOUSE_PAINT_DATA ?? join(ROOT, 'data')) // same override as prep and vite.config.ts
@@ -69,10 +74,49 @@ npx('tsc', '-b')
 npx('vite', 'build') // empties dist/ first
 
 for (const dir of ['photos', 'labels']) mkdirSync(join(DIST, 'data', dir), { recursive: true })
-copyFileSync(join(DATA, 'project.json'), join(DIST, 'data', 'project.json'))
 for (const id of ids) {
   copyFileSync(join(DATA, 'photos', `${id}.jpg`), join(DIST, 'data', 'photos', `${id}.jpg`))
   copyFileSync(join(DATA, 'labels', `${id}.png`), join(DIST, 'data', 'labels', `${id}.png`))
 }
+
+// Every paint combination a visitor can pick (each look, each door colour, the original), painted by the app's own
+// engine. Names are content hashes, so browsers may keep them for good (netlify.toml) and a repaint gets a new name.
+const lib = async (f) => (await runnerImport(join(ROOT, 'src/lib', f), { configFile: false, logLevel: 'error' })).module
+const [{ prepare, regionColours, render }, { withDoor }, { BAKED_SIDES, bakedKey }] =
+  await Promise.all([lib('recolour.ts'), lib('doors.ts'), lib('baked.ts')])
+mkdirSync(join(DIST, 'data', 'baked'))
+const baked = {}
+const looks = [null, ...project.schemes].flatMap((s) => [s, ...(project.doors ?? []).map((d) => withDoor(s, d))])
+
+async function bake(photo) {
+  const side = Math.max(...BAKED_SIDES)
+  const k = Math.min(1, side / Math.max(photo.width, photo.height))
+  const size = { width: Math.round(photo.width * k), height: Math.round(photo.height * k), fit: 'fill' }
+  const raw = (file, opts) => sharp(file).resize({ ...size, ...opts }).toColourspace('srgb').ensureAlpha().raw().toBuffer()
+  const [px, labels] = await Promise.all([
+    raw(join(DATA, 'photos', `${photo.id}.jpg`)),
+    raw(join(DATA, 'labels', `${photo.id}.png`), { kernel: 'nearest' }),
+  ])
+  const prep = prepare(new Uint8ClampedArray(px), new Uint8ClampedArray(labels), size.width, size.height)
+  const done = new Map()
+  for (const look of looks) {
+    const colours = regionColours(look, photo)
+    const key = bakedKey(photo, colours)
+    const sig = JSON.stringify(photo.regions.map((r) => colours[r.id]))
+    if (done.has(key)) { if (done.get(key) !== sig) fail(`two paint combinations share the key ${key}`); continue }
+    done.set(key, sig)
+    const out = new Uint8ClampedArray(px.length)
+    render(prep, colours, out)
+    const stem = `${photo.id}-${createHash('sha256').update(out).digest('hex').slice(0, 12)}`
+    baked[key] = stem
+    await Promise.all(BAKED_SIDES.map((s) =>
+      sharp(Buffer.from(out.buffer), { raw: { width: size.width, height: size.height, channels: 4 } })
+        .removeAlpha().resize({ width: s, height: s, fit: 'inside' }).webp({ quality: 80 })
+        .toFile(join(DIST, 'data', 'baked', `${stem}-${s}.webp`))))
+  }
+}
+const queue = [...project.photos]
+await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, async () => { while (queue.length) await bake(queue.shift()) }))
+writeFileSync(join(DIST, 'data', 'project.json'), JSON.stringify({ ...project, baked }))
 writeFileSync(join(DIST, 'robots.txt'), 'User-agent: *\nDisallow: /\n')
-console.log(`build:share: dist/ ready with ${ids.length} photos. Deploy steps: README "Share a read-only copy".`)
+console.log(`build:share: dist/ ready with ${ids.length} photos, ${Object.keys(baked).length} painted versions. Deploy steps: README "Share a read-only copy".`)

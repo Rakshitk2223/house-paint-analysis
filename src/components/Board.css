@@ -1,54 +1,66 @@
-/* Every photo on one screen in identical 4:3 cells (Board sizes them to the largest that fit).
-   The grid is centred as one block, so gutters are even and there are no loose bands between rows. */
+/* Rooms in order, each under its heading. A room is as many columns wide as it has photos, so short rooms share a
+   row and every photo in the house is the same size. The board scrolls; the top bar stays. */
 .board {
+  --cols: 4;
   display: grid;
-  place-content: center;
-  height: 100%;
-  min-height: 0;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--space-6) var(--space-4);
+  align-items: start;
 }
 
-.board-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--cols), var(--cell));
-  grid-auto-rows: calc(var(--cell) * 3 / 4);
-  gap: var(--space-3);
+.room {
+  --span: 4;   /* photos per row = columns the room takes */
+  grid-column: span var(--span);
+  min-width: 0;
 }
 
-/* A cell is the grey booth surround; the photo sits centred inside it, never cropped (cropping hides walls). */
-.board-cell {
-  position: relative;
+.room[data-photos='1'] { --span: 1; }
+.room[data-photos='2'] { --span: 2; }
+.room[data-photos='3'] { --span: 3; }
+
+.room h2 {
+  margin: 0 0 var(--space-3);
+  padding-top: var(--space-2);
+  border-top: var(--rule) solid var(--border-strong);
+  font-family: var(--font-shade);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-normal);
+  line-height: var(--leading-tight);
+}
+
+.room-photos {
+  display: grid;
+  grid-template-columns: repeat(var(--span), minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.room-photo { margin: 0; min-width: 0; }
+.room-photo figcaption {
+  margin-top: var(--space-1);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
+/* Every tile is 4:3; a portrait photo sits centred inside it, never cropped (cropping hides walls). */
+.board-open {
   display: grid;
   place-items: center;
-  margin: 0;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-
-/* --ar = photo width / height: as large as the cell allows. Landscape 4:3 photos fill it exactly. */
-.board-open {
-  display: block;
-  inline-size: min(100%, calc(var(--cell) * 3 / 4 * var(--ar)));
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
   padding: 0;
   border: 0;
-  background: none;
-  cursor: zoom-in;
-}
-
-/* The caption sits on the cell's bottom edge, so it costs no height. */
-.board-cell figcaption {
-  position: absolute;
-  left: var(--space-1);
-  bottom: var(--space-1);
-  max-width: calc(100% - var(--space-2));
-  padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  font-size: var(--text-xs);
-  line-height: var(--leading-normal);
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  pointer-events: none;
+  cursor: zoom-in;
+}
+.board-open .painted { inline-size: min(100%, calc(75% * var(--ar))); }
+
+@media (max-width: 1100px) {
+  .board { --cols: 2; }
+  .room:not([data-photos='1']) { --span: 2; }
+}
+@media (max-width: 640px) {
+  .board { --cols: 1; gap: var(--space-5); }
+  .room:is([data-photos]) { --span: 1; }
+  .room h2 { font-size: var(--text-xl); }
 }

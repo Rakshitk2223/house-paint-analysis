@@ -10,7 +10,7 @@
 .app-board {
   grid-area: board;
   min-height: 0;
-  overflow: hidden;   /* the board fits itself to this box; nothing scrolls */
+  overflow-y: auto;   /* rooms scroll under the top bar */
   padding: var(--space-3) var(--space-4);
 }
 

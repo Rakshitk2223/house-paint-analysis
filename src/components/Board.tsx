@@ -1,42 +1,50 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { cellLayout, type CellLayout } from '../lib/fit'
-import { groupByRoom } from '../lib/rooms'
-import type { Project, Scheme } from '../lib/types'
+import { useEffect, type CSSProperties } from 'react'
+import { bakedImage } from '../lib/baked'
+import { withDoor } from '../lib/doors'
+import { regionColours } from '../lib/recolour'
+import { captionOf, groupByRoom } from '../lib/rooms'
+import type { DoorColour, Project, Scheme } from '../lib/types'
 import { PaintedPhoto } from './PaintedPhoto'
 import './Board.css'
 
 // Grid photos are painted at this long side: sharp enough at any tile size, cheap to repaint.
 const GRID_SIDE = 1200
+// Photos on the first screen load at once; the rest as they come near.
+const FIRST_SCREEN = 4
+// The width a tile is shown at, per Board.css's columns.
+const TILE_SIZES = '(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 25vw'
 
 interface Props {
   project: Project
   scheme: Scheme | null      // null = Original
+  door: DoorColour | null    // the door colour `scheme` already includes, to preload the other looks with it
   showOriginal: boolean      // "Hold for before" is down
   onOpen: (photoId: string) => void
 }
 
-/** Every room photo at once, sized to fit the screen, in the current look. Click one to open it large. */
-export function Board({ project, scheme, showOriginal, onOpen }: Props) {
-  const box = useRef<HTMLDivElement>(null)
-  const [grid, setGrid] = useState<CellLayout>({ cols: 2, rows: 4, cell: 0 })
-  const photos = groupByRoom(project.photos).flatMap(([, list]) => list)
-
-  // Re-fit whenever the board's box changes size or the number of photos changes.
-  useLayoutEffect(() => {
-    const el = box.current
-    if (!el) return
-    const fit = () => {
-      const inner = el.firstElementChild   // the gap lives on the grid inside the box
-      const gap = inner ? parseFloat(getComputedStyle(inner).rowGap) || 0 : 0
-      setGrid(cellLayout(photos.length, el.clientWidth, el.clientHeight, gap))
+/** Every photo under its room's heading, in the current look. Click one to open it large. */
+export function Board({ project, scheme, door, showOriginal, onOpen }: Props) {
+  // Shared copy: once this look is on screen, fetch what the other looks would show, so switching is instant too.
+  useEffect(() => {
+    const { baked, schemes, photos } = project
+    if (!baked) return
+    const fetchOthers = () => {
+      const seen = new Set<string>()
+      for (const s of schemes) for (const p of photos) {
+        const img = bakedImage(baked, p, regionColours(withDoor(s, door), p))
+        if (!img || seen.has(img.src)) continue
+        seen.add(img.src)
+        const el = new Image()
+        el.fetchPriority = 'low'
+        el.sizes = TILE_SIZES
+        el.srcset = img.srcSet
+      }
     }
-    fit()
-    const ro = new ResizeObserver(fit)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [photos.length])
+    const t = setTimeout(fetchOthers, 2500)
+    return () => clearTimeout(t)
+  }, [project, door])
 
-  if (photos.length === 0) {
+  if (project.photos.length === 0) {
     return (
       <div className="app-note">
         <p>No room photos yet.</p>
@@ -44,24 +52,34 @@ export function Board({ project, scheme, showOriginal, onOpen }: Props) {
       </div>
     )
   }
+  const rooms = groupByRoom(project.photos)
+  const first = new Set(rooms.flatMap(([, list]) => list).slice(0, FIRST_SCREEN).map((p) => p.id))
   return (
-    <div ref={box} className="board">
-      <div className="board-grid" style={{ '--cols': grid.cols, '--cell': `${grid.cell}px` } as CSSProperties}>
-        {photos.map((p) => (
-          <figure key={p.id} className="board-cell">
-            <button
-              type="button"
-              className="board-open"
-              style={{ '--ar': p.width / p.height } as CSSProperties}
-              onClick={() => onOpen(p.id)}
-              aria-label={`Open ${p.title} larger`}
-            >
-              <PaintedPhoto photo={p} scheme={scheme} maxSide={GRID_SIDE} showOriginal={showOriginal} eager />
-            </button>
-            <figcaption>{p.title}</figcaption>
-          </figure>
-        ))}
-      </div>
+    <div className="board">
+      {rooms.map(([room, photos]) => (
+        <section key={room} className="room" data-photos={Math.min(photos.length, 4)} aria-label={room}>
+          <h2>{room}</h2>
+          <div className="room-photos">
+            {photos.map((p) => (
+              <figure key={p.id} className="room-photo">
+                <button
+                  type="button"
+                  className="board-open"
+                  style={{ '--ar': p.width / p.height } as CSSProperties}
+                  onClick={() => onOpen(p.id)}
+                  aria-label={`Open ${p.title} larger`}
+                >
+                  <PaintedPhoto
+                    photo={p} scheme={scheme} maxSide={GRID_SIDE} showOriginal={showOriginal}
+                    baked={project.baked} sizes={TILE_SIZES} eager={first.has(p.id)}
+                  />
+                </button>
+                <figcaption>{captionOf(p)}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   )
 }

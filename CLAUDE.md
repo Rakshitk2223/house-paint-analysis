@@ -113,7 +113,8 @@ That stops the UI biasing his colour judgement, and it's the one signature move.
 Fonts are already installed: `@fontsource-variable/newsreader` (shade and look names, fan-deck feel) and
 `@fontsource-variable/instrument-sans` (UI). Archetype: **canvas + inspector**.
 - L0 top bar: look switcher (Original + each scheme) and a hold-to-compare "Before" button.
-- L1: grid of every room photo rendered in the current look (2 columns desktop, 1 at 390px).
+- L1: photos under a big heading per room (h2 32px, 24px on phones), captions beneath, page scrolls (4 columns, 2 at ≤1100px,
+  1 at ≤640px; short rooms share a row).
 - L2: right inspector (palette as a vertical paint-strip card: big chips, shade name, code, hex; where
   each colour goes, grouped by room; the designer's note; editable hex per surface). Clicking a photo
   opens a lightbox with a drag slider between before and after.
@@ -172,6 +173,10 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 - ✅ Share copy: `npm run build:share` (scripts/build-share.mjs: VITE_SHARE=1 build + only project.json, photos, labels;
   fails on GPS) behind a Netlify Edge Function password gate (`netlify/gate/gate.ts`, cookie = HMAC keyed by SHARE_PASSWORD,
   503 when unset, 10 guesses/min per IP). Deploy steps (pwsh) in README. Repo is public: the password lives only in Netlify env.
+- ✅ Instant loading (2026-12-24): `build:share` pre-paints every photo for every look × door colour with the app's own `recolour.ts`
+  (+ `sharp`) into `dist/data/baked/` (webp, 800 and 1400px, content-hash names) and adds a `baked` map to the shared project.json
+  (`src/lib/baked.ts`). The board shows those; live canvas painting only runs in the lightbox or when no baked image matches
+  (the dev server, a hand-edited hex). An unset or unknown saved look opens the final layout, never Original.
 - ✅ Shade-card mode (2026-12-20): he picks colours from a physical card and sends brand + codes. `python3 data/design/card.py
   info <brand> <codes…>` looks them up (name, hex, L*/C*/hue, role hint, pink warning; unknown codes fail, never guessed).
   Write themes into `data/design/cards.json` (format in card.py's docstring), then `card.py push`: apply3 + check_walls + PUT
@@ -224,9 +229,9 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   labels in `data/backup-labels/*.as-prepped.png`. A `--redo` on these throws that away. Only bedroom2-2 and bath-1 have a door region.
 - ✅ 3 variants of the final layout, one room each (2026-12-24, `ROOM_VARIANTS` in schemes3.py): bathrooms Nutmeg / Carbon Copy,
   balcony 2 all Carbon Copy (he removed "narrow end walls only"; `backup-looks-v25.json` has it).
-- ✅ His room names and photo order (`ROOMS` in apply3.py): First room, Second room, Hall (dining + kitchen included), Balcony 1 (study /
+- ✅ His room names and photo order (`ROOMS` in apply3.py): Bedroom 1, Bedroom 2, Hall (dining + kitchen included), Balcony 1 (study /
   gaming room), Balcony 2 (utility), Bathroom 1, Bathroom 2. Photo and surface ids are unchanged.
-- ⏳ Next: he picks a bathroom and a balcony option; merge them into the final look, then sample pots on the real walls.
+- ⏳ Next: he is keeping all 4 looks for now (2026-12-24); merge a bathroom and a balcony option only when he picks, then sample pots on the real walls.
 - ✅ GitHub: public repo `Rakshitk2223/house-paint-analysis`, `data/` stays out of it. Pushes still need his OK.
 
 ## Gotchas
