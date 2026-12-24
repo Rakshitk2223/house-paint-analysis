@@ -213,7 +213,8 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   Carbon Copy 8293 on hall-tv-wall, hall-entry-wall, dining-curtain-wall, hall-beams, dining-beams; Crumbed Nutmeg SA14 (approx.)
   on bedroom-window-wall + bedroom-beams; Carbon Copy also on study-end-wall + study-beams (he calls the study "the balcony"); Sands of Time
   4202 everywhere else; ceiling Morning Glory 0765. hall-2 #13 is the passage ceiling behind the beam: out of `hall-beams`, white.
-  Own card-menu entry "Your design" (`book`). The 7 semi-finalist themes stay after it. Looks before: `data/backup-looks-v20.json`. 45 looks.
+  + 4 study "gaming room" variants (`GAMING`: all Carbon Copy white ceiling = designer pick, + ceiling (`study-ceiling`
+  surface), reversed, all light).  Own card-menu entry "Your design" (`book`). The 7 semi-finalist themes stay after it. Looks before: `data/backup-looks-v20.json`. 45 looks.
 - ⏳ Next: he picks finalists, then prune the rest. Hole-fill was dropped: the "pockets" were glare and real objects.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
