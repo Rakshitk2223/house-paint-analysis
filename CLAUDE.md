@@ -214,9 +214,11 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   estimate #66504f read too light and pink)
   on bedroom-window-wall + bedroom-beams; Carbon Copy also on study-end-wall + study-beams (he calls the study "the balcony"); Sands of Time
   4202 everywhere else; ceiling Morning Glory 0765. hall-2 #13 is the passage ceiling behind the beam: out of `hall-beams`, white.
-  Variants (2026-12-24): "Your layout + my fixes" (hall/dining beams white, entry wall Sands), "Fixes + dark dining side wall"
-  (hall-bedroom-door-wall Carbon Copy: one plane with the bedroom door and single sofa), and 4 "Fixes + gaming room" study options
-  (`GAMING`; all Carbon Copy + white ceiling = designer pick; cave uses the `study-ceiling` surface).  Own card-menu entry "Your design" (`book`). The 7 semi-finalist themes stay after it. Looks before: `data/backup-looks-v20.json`. 45 looks.
+  He prefers his layout to my fixes. Variants (`OWN` in schemes3.py): + kitchen beam (`kitchen-beam`, the cross beam in front of the
+  kitchen), Nutmeg instead of Carbon Copy, 2 gaming-room options on his layout (all Carbon Copy; light desk wall + dark long wall), my
+  fixes, fixes + dark dining side wall. He deleted gaming "all light" and "ceiling too". Region fixes: dining-1/2 #12 and hall-3 #6 #7 are
+  the dining beam, hall-3 #10 the curtain wall, dining-1 #2 the kitchen back wall. Backup before: `data/backup-looks-v21.json`.
+  Own card-menu entry "Your design" (`book`). The 7 semi-finalist themes stay after it. Looks before: `data/backup-looks-v20.json`. 45 looks.
 - ⏳ Next: he picks finalists, then prune the rest. Hole-fill was dropped: the "pockets" were glare and real objects.
 - ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
   per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
