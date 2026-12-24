@@ -209,20 +209,16 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   and dropped (rendered the same as Bold). Plus 2 darker greys he asked for (not in his cards, own card entry "Darker greys" in
   cards.json): Dark Shadow 8294 and Carbon Copy 8293, the next chips down Sleigh Bells' strip (8296 > 8295 > 8294 > 8293), on Enlighten.
   7 themes, 44 looks. Previous cards.json: `cards-v4.json`.
-- ✅ His own layout (2026-12-24): "Your design – Your layout" (`own_look` in schemes3.py), listed first and opens by default.
-  Carbon Copy 8293 on hall-tv-wall, hall-entry-wall, dining-curtain-wall, hall-beams, dining-beams; Crushed Nutmeg SA14 (approx., hex #453935 from his photo of the chip, white-balanced on the card label; the PDF
-  estimate #66504f read too light and pink)
-  on bedroom-window-wall + bedroom-beams; Carbon Copy also on study-end-wall + study-beams (he calls the study "the balcony"); Sands of Time
-  4202 everywhere else; ceiling Morning Glory 0765. hall-2 #13 is the passage ceiling behind the beam: out of `hall-beams`, white.
-  He prefers his layout to my fixes. Variants (`OWN` in schemes3.py): + kitchen beam (`kitchen-beam`, the cross beam in front of the
-  kitchen), Nutmeg instead of Carbon Copy, 2 gaming-room options on his layout (all Carbon Copy; light desk wall + dark long wall), my
-  fixes, fixes + dark dining side wall. He deleted gaming "all light" and "ceiling too". Region fixes: dining-1/2 #12 and hall-3 #6 #7 are
-  the dining beam, hall-3 #10 the curtain wall, dining-1 #2 the kitchen back wall. Backup before: `data/backup-looks-v21.json`.
-  Own card-menu entry "Your design" (`book`). The 7 semi-finalist themes stay after it. Looks before: `data/backup-looks-v20.json`. 45 looks.
-- ⏳ Next: he picks finalists, then prune the rest. Hole-fill was dropped: the "pockets" were glare and real objects.
-- ⏳ Then, when his photos arrive in `data/inbox/`: run prep, view every preview, set `room` and `surface`
-  per region, design 3–4 looks (Calm / Warm / Royal / Countryside are his words; check each against the
-  red/white cupboards), verify Asian Paints codes, screenshot all looks, ask him to pick.
+- ✅ FINAL (2026-12-24, his decision): only 2 looks left, theme "Your design" (`own_look` + `own_looks` in schemes3.py).
+  "Final layout" (default, id `own-carbon-sands-nutmeg-kitchen-beam`): Carbon Copy 8293 on hall-tv-wall, hall-entry-wall,
+  dining-curtain-wall, hall/dining/kitchen/study-beams, study-end-wall, study-walls (the gaming room; he calls it "the balcony");
+  Crushed Nutmeg SA14 on bedroom-window-wall + bedroom-beams; Sands of Time 4202 on every other wall; all ceilings Morning Glory 0765.
+  "Final + dark kitchen" (`own-carbon-sands-nutmeg-dark-kitchen`): plus kitchen-window-wall, kitchen-pier, kitchen-cabinet-strip.
+  SA14's hex #453935 is approximate, from his photo of the chip (the PDF estimate #66504f read too light and pink).
+  Regions: dining-1 #32 = cabinet-wall side of the kitchen corner (was in #8); dining-1 #2 + dining-2 #39 = the strip above the
+  upper cupboards; hall-2 #13 = passage ceiling, white. Label backups `*.before-kitchen.png`.
+  Everything removed (7 themes, 5 variants) is in `data/backup-looks-v22.json`, code in `data/design/schemes3-v22.py`.
+- ⏳ Next: he picks light or dark kitchen, then sample pots on the real walls.
 - ✅ GitHub: public repo `Rakshitk2223/house-paint-analysis`, `data/` stays out of it. Pushes still need his OK.
 
 ## Gotchas
