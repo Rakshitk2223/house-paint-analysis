@@ -220,8 +220,8 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   kitchen-pier, kitchen-cabinet-strip. Crushed Nutmeg SA14: bedroom-window-wall, bedroom-beams, bedroom2-bed-wall,
   bedroom2-beams, bedroom2-loft-soffit (his rule for that room: dark green today = Nutmeg, light green = Sands).
   Sands of Time 4202: every other wall, bathrooms included. Ceilings Morning Glory 0765, except the bathrooms.
-  Since 2026-12-25 (his decision): balcony 2 all Carbon Copy; both bathroom ceilings a light grey, Silver Trinket 8298 (my pick, two
-  steps up Carbon Copy's strip; `BATH_CEILING` in schemes3.py; 8299 looked nearly white, 8297 gloomy). It is the only look on the site.
+  Since 2026-12-25 (his decision): balcony 2 all Carbon Copy; both bathroom ceilings Dark Shadow 8294, one step lighter
+  than Carbon Copy (`BATH_CEILING` in schemes3.py; he rejected Silver Trinket 8298 as too light). It is the only look on the site.
   SA14's hex #453935 is approximate, from his photo of the chip (the PDF estimate #66504f read too light and pink).
   Regions: dining-1 #32 = cabinet-wall side of the kitchen corner; dining-1 #2 + dining-2 #39 = strip above the upper cupboards;
   hall-2 #13 = passage ceiling, white. Label backups `*.before-kitchen.png`. Backups: `backup-looks-v22.json` (51 looks,
