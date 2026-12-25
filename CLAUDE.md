@@ -219,7 +219,9 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
   hall/dining/kitchen/study-beams, study-end-wall, study-walls (the gaming room; he calls it "the balcony"), kitchen-window-wall,
   kitchen-pier, kitchen-cabinet-strip. Crushed Nutmeg SA14: bedroom-window-wall, bedroom-beams, bedroom2-bed-wall,
   bedroom2-beams, bedroom2-loft-soffit (his rule for that room: dark green today = Nutmeg, light green = Sands).
-  Sands of Time 4202: every other wall, bathrooms and utility balcony included. All ceilings Morning Glory 0765.
+  Sands of Time 4202: every other wall, bathrooms included. Ceilings Morning Glory 0765, except the bathrooms.
+  Since 2026-12-25 (his decision): balcony 2 all Carbon Copy; both bathroom ceilings a light grey, Silver Trinket 8298 (my pick, two
+  steps up Carbon Copy's strip; `BATH_CEILING` in schemes3.py; 8299 looked nearly white, 8297 gloomy). It is the only look on the site.
   SA14's hex #453935 is approximate, from his photo of the chip (the PDF estimate #66504f read too light and pink).
   Regions: dining-1 #32 = cabinet-wall side of the kitchen corner; dining-1 #2 + dining-2 #39 = strip above the upper cupboards;
   hall-2 #13 = passage ceiling, white. Label backups `*.before-kitchen.png`. Backups: `backup-looks-v22.json` (51 looks,
@@ -227,11 +229,11 @@ Fonts are already installed: `@fontsource-variable/newsreader` (shade and look n
 - ✅ 6 more photos (2026-12-24, 14 in total): bedroom2-1/2, bath-1/2, balcony-1/2 (utility balcony). ADE called tiles, mop and grille
   "wall", so `data/design/rooms2.py` rebuilds their regions: lime-green paint = paint, balcony outlines traced by hand; raw prep
   labels in `data/backup-labels/*.as-prepped.png`. A `--redo` on these throws that away. Only bedroom2-2 and bath-1 have a door region.
-- ✅ 3 variants of the final layout, one room each (2026-12-24, `ROOM_VARIANTS` in schemes3.py): bathrooms Nutmeg / Carbon Copy,
-  balcony 2 all Carbon Copy (he removed "narrow end walls only"; `backup-looks-v25.json` has it).
+- ✅ The 3 one-room variants (bathrooms Nutmeg / Carbon Copy, balcony 2 Carbon Copy) are gone since 2026-12-25: `data/backup-looks-v26.json`,
+  `schemes3-v26.py`. A new one goes in `ROOM_VARIANTS`.
 - ✅ His room names and photo order (`ROOMS` in apply3.py): Bedroom 1, Bedroom 2, Hall (dining + kitchen included), Balcony 1 (study /
   gaming room), Balcony 2 (utility), Bathroom 1, Bathroom 2. Photo and surface ids are unchanged.
-- ⏳ Next: he is keeping all 4 looks for now (2026-12-24); merge a bathroom and a balcony option only when he picks, then sample pots on the real walls.
+- ⏳ Next: his OK on the bathroom ceiling grey, then sample pots on the real walls.
 - ✅ GitHub: public repo `Rakshitk2223/house-paint-analysis`, `data/` stays out of it. Pushes still need his OK.
 
 ## Gotchas
